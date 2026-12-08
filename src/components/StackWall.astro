@@ -1,0 +1,41 @@
+---
+import { getBio } from '../data/bio';
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: Lang;
+}
+
+const lang: Lang = Astro.props.lang ?? 'pt';
+const bio = getBio(lang);
+const t = useTranslations(lang);
+---
+
+<section class="section" id="stack">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">{t('stackEyebrow')}</p>
+        <h2>{t('stackTitle')}</h2>
+        <p>{t('stackLead')}</p>
+      </div>
+    </div>
+    <div class="stack-grid">
+      {
+        bio.skills.map((skill) => (
+          <div class="stack-block">
+            <h3>{skill.name}</h3>
+            <ul>
+              {skill.keywords.map((keyword) => (
+                <li>
+                  <span class="chip">{keyword}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

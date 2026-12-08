@@ -1,0 +1,25 @@
+---
+title: AWS — CI/CD e infraestrutura
+titleEn: "AWS — CI/CD and infrastructure"
+summary: Pipelines de CI integrados a infraestrutura na AWS, com adaptação a ambientes já existentes.
+summaryEn: "CI pipelines integrated with AWS infrastructure, adapted to existing environments."
+date: 2026
+labels:
+  - AWS
+  - CI/CD
+  - Infra
+featured: true
+category: devops
+context: professional
+order: 55
+---
+
+Entrega em andamento: ligar o ciclo de **CI/CD** à infraestrutura na **AWS** e aos ambientes já em operação.
+
+### Escopo
+- Desenho e integração de pipelines de CI
+- Organização e provisionamento de infraestrutura na AWS
+- Adaptação a restrições e ambientes gerenciados existentes
+
+### Resultado esperado
+Entrega repetível, menos atrito entre build e runtime, e infra alinhada ao fluxo de release — sem expor detalhes sensíveis de ambiente.

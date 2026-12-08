@@ -1,0 +1,23 @@
+# build
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs / caches
+npm-debug.log*
+.DS_Store
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+_site/
+
+# editors
+.idea/
+.vscode/
+
+*.pdf
+*.docx
+.devcontainer/
+# PDFs publicados: public/cv/*.pdf (versionados)
