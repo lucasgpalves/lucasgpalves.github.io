@@ -1,0 +1,99 @@
+---
+interface Props {
+  caption?: string;
+  note?: string;
+}
+
+const { caption = 'Upstream models', note } = Astro.props;
+const descId = 'nginx-upstream-models-desc';
+---
+
+<figure class="topo" aria-label={caption} aria-describedby={descId}>
+  <figcaption class="topo__caption">{caption}</figcaption>
+  <p class="topo__sr" id={descId}>
+    Left: one upstream per independent app. Right: one upstream with multiple replicas of the same app.
+  </p>
+  <div class="topo__board topo__board--split">
+    <section class="topo__panel" aria-label="Independent applications">
+      <h3 class="topo__panel-title">Independent applications</h3>
+      {/* columns at x=14 / 130 / 246 (100px boxes, 16px gap); centers 64 / 180 / 296 */}
+      <svg class="topo__svg" viewBox="0 0 360 260" role="img" aria-hidden="true">
+        <path class="topo__wire" d="M180 52 V76 H64 V100 M180 76 V100 M180 76 H296 V100"></path>
+        <path class="topo__wire" d="M64 144 V168"></path>
+        <path class="topo__wire" d="M180 144 V168"></path>
+        <path class="topo__wire" d="M296 144 V168"></path>
+
+        <g class="topo__box topo__box--accent" transform="translate(80 8)">
+          <rect width="200" height="44" rx="8"></rect>
+          <text x="100" y="28">Nginx</text>
+        </g>
+
+        <g class="topo__box" transform="translate(14 100)">
+          <rect width="100" height="44" rx="8"></rect>
+          <text x="50" y="28">app_1_web</text>
+        </g>
+        <g class="topo__box" transform="translate(130 100)">
+          <rect width="100" height="44" rx="8"></rect>
+          <text x="50" y="28">app_2_web</text>
+        </g>
+        <g class="topo__box" transform="translate(246 100)">
+          <rect width="100" height="44" rx="8"></rect>
+          <text x="50" y="28">app_3_web</text>
+        </g>
+
+        <g class="topo__box topo__box--ok" transform="translate(14 168)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-1</text>
+        </g>
+        <g class="topo__box topo__box--ok" transform="translate(130 168)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-2</text>
+        </g>
+        <g class="topo__box topo__box--ok" transform="translate(246 168)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-3</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="topo__panel" aria-label="Replicated application">
+      <h3 class="topo__panel-title">Replicated application</h3>
+      <svg class="topo__svg" viewBox="0 0 360 240" role="img" aria-hidden="true">
+        <path class="topo__wire" d="M180 52 V76"></path>
+        <path class="topo__wire" d="M180 136 V160 H64 V184 M180 160 V184 M180 160 H296 V184"></path>
+
+        <g class="topo__box topo__box--accent" transform="translate(80 8)">
+          <rect width="200" height="44" rx="8"></rect>
+          <text x="100" y="28">Nginx</text>
+        </g>
+
+        <g class="topo__box" transform="translate(80 76)">
+          <rect width="200" height="60" rx="8"></rect>
+          <text x="100" y="26">app_1_web</text>
+          <text class="topo__sub" x="100" y="46">shared upstream</text>
+        </g>
+
+        <g class="topo__box topo__box--ok" transform="translate(14 184)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-1a</text>
+        </g>
+        <g class="topo__box topo__box--ok" transform="translate(130 184)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-1b</text>
+        </g>
+        <g class="topo__box topo__box--ok" transform="translate(246 184)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-1c</text>
+        </g>
+      </svg>
+    </section>
+  </div>
+  {
+    note && (
+      <p class="topo__goal">
+        <span class="topo__goal-mark" aria-hidden="true">→</span>
+        <span set:html={note} />
+      </p>
+    )
+  }
+</figure>

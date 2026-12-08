@@ -1,0 +1,209 @@
+---
+title: Manutenção de proxy reverso
+date: 2026-12-08
+labels:
+  - Nginx
+  - Estudos
+  - Docker
+published: true
+---
+
+import NginxOsVsDocker from '../../../components/diagrams/NginxOsVsDocker.astro'
+import NginxHttpScenario from '../../../components/diagrams/NginxHttpScenario.astro'
+import NginxUpstreamModels from '../../../components/diagrams/NginxUpstreamModels.astro'
+import NginxDnsResolution from '../../../components/diagrams/NginxDnsResolution.astro'
+
+## Identificando o problema
+
+Após reiniciar os dispositivos do meu homelab, deparei-me com uma falha de acesso às aplicações que, inicialmente, parecia estar relacionada à resolução de nomes. Comecei a investigar.
+
+No meu dispositivo:
+
+```bash
+nslookup aplicacao.example.com
+```
+
+No meu host-1, responsável pelo serviço de DNS (dnsmasq):
+
+```bash
+nslookup aplicacao.example.com
+```
+
+No meu host-2:
+
+```bash
+nslookup aplicacao.example.com
+```
+
+Tá... o nome está resolvendo, mas por que nenhuma das aplicações está respondendo se a resolução de nomes está funcionando?
+
+```bash
+docker ps -a
+```
+
+Ao verificar o estado dos containers, identifiquei que o Nginx estava em processo de reinicialização (`Restarting`).
+
+Encontrei um possível problema. Agora, precisava entender sua causa.
+
+```bash
+docker logs nginx
+```
+
+O Nginx não conseguia resolver o nome de uma das aplicações referenciadas em sua configuração, impedindo sua inicialização.
+
+Após restabelecer a aplicação indisponível, o Nginx voltou a funcionar.
+
+Mas como evitar que, quando uma aplicação fique indisponível, as demais sejam afetadas?
+
+## Upstreams e resolução dinâmica de nomes
+
+Uma das soluções que encontrei foi a utilização de upstreams com resolução dinâmica de nomes.
+
+Mas esse mesmo problema aconteceria se o Nginx estivesse instalado diretamente no sistema operacional, em vez de estar containerizado?
+
+Depende. Em um cenário no qual o Nginx utiliza endereços IP fixos, a indisponibilidade de uma aplicação pode resultar em um erro `502 Bad Gateway`, sem comprometer o funcionamento do proxy reverso e o acesso às demais aplicações.
+
+No meu ambiente containerizado, entretanto, a indisponibilidade de um container resultou em uma falha de resolução do seu hostname durante a inicialização do Nginx.
+
+<NginxOsVsDocker caption="Nginx no SO × Nginx no Docker" />
+
+A diferença está no momento em que a falha ocorre: durante o carregamento das configurações ou durante a comunicação com a aplicação.
+
+O uso de upstreams permite separar a definição dos destinos das configurações de proxy. Quando associado à resolução dinâmica de nomes, permite também reduzir a dependência da disponibilidade imediata dos registros DNS durante a inicialização.
+
+## Cenário de implementação
+
+Considere uma rede composta por:
+
+- Um servidor DNS (10.1.1.3);
+- Um proxy reverso Nginx (10.1.1.5);
+- Três aplicações HTTP independentes.
+
+<NginxHttpScenario caption="Cenário de exemplo" />
+
+Os registros DNS dos servidores das aplicações são representados abaixo:
+
+| Endereço IP | Hostname |
+|---|---|
+| 10.1.1.11 | app-1.example.com |
+| 10.1.1.12 | app-2.example.com |
+| 10.1.1.13 | app-3.example.com |
+
+Aqui entra outra decisão de modelagem: um upstream por aplicação independente ou um upstream compartilhado por réplicas do mesmo serviço?
+
+<NginxUpstreamModels caption="Independent apps × replicated instances" />
+
+Para cada aplicação, podemos estabelecer um upstream independente.
+
+```nginx
+# conf.d/app.conf
+
+upstream app_1_web {
+    zone app_1_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-1.example.com:80 resolve;
+}
+
+upstream app_2_web {
+    zone app_2_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-2.example.com:80 resolve;
+}
+
+upstream app_3_web {
+    zone app_3_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-3.example.com:80 resolve;
+}
+```
+
+A diretiva `zone` estabelece uma área de memória compartilhada entre os workers do Nginx, enquanto o parâmetro `resolve` permite acompanhar dinamicamente as alterações dos endereços IP associados aos nomes dos servidores.
+
+A utilização desse recurso requer o Nginx open source na versão 1.27.3 ou superior.
+
+## Centralização de configurações
+
+Durante a implementação, percebi que havia muita repetição nos meus arquivos de configuração. Como poderia melhorar isso?
+
+Uma abordagem que adotei foi centralizar as configurações reutilizáveis em snippets. Dessa forma, quando precisar utilizar essas mesmas configurações em outra aplicação, basta referenciar o arquivo através da diretiva `include`.
+
+```nginx
+# snippets/resolver.conf
+
+resolver 10.1.1.3 valid=30s;
+resolver_timeout 5s;
+```
+
+No cenário hipotético, utilizamos o servidor DNS da rede. Em uma rede personalizada do Docker, podemos utilizar o resolvedor interno disponibilizado em `127.0.0.11` para resolver os nomes dos containers.
+
+<NginxDnsResolution caption="Native resolution × Docker Embedded DNS" />
+
+O mesmo princípio de reutilização pode ser aplicado aos cabeçalhos encaminhados às aplicações.
+
+```nginx
+# snippets/proxy-headers.conf
+
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
+A centralização dessas configurações facilita o gerenciamento e a reutilização de regras entre os serviços, permitindo estabelecer padrões e definir exceções conforme as necessidades de cada aplicação.
+
+Um exemplo disso é a configuração do [Gitea no meu homelab](https://github.com/lucasgpalves/homelab/blob/main/nginx/conf.d/gitea.conf#L20), que possui uma necessidade específica relacionada ao tamanho das requisições.
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name aplicacao.example.com;
+
+    # Configurações dos certificados TLS omitidas.
+
+    # Exceção para uma aplicação que recebe arquivos maiores.
+    client_max_body_size 1g;
+
+    location / {
+        proxy_pass http://app_1_web;
+
+        include /etc/nginx/snippets/proxy-headers.conf;
+    }
+}
+```
+
+Nesse exemplo, a exceção é estabelecida no contexto `server`, aplicando-se à aplicação em questão sem modificar o limite das demais.
+
+É importante documentar essas exceções para facilitar a manutenção e compreender as necessidades específicas de cada serviço.
+
+## Validando a implementação
+
+Testei a configuração, interrompi outra aplicação e verifiquei se os demais serviços permaneciam acessíveis.
+
+Está funcionando. Afinal, estou em casa, e uma das vantagens de possuir um homelab é justamente a liberdade de realizar esses experimentos.
+
+Antes dessa modificação, a falha de resolução do hostname de um container durante a inicialização do Nginx comprometia o acesso a todas as aplicações.
+
+Com a resolução dinâmica dos upstreams, consegui melhorar a resiliência do proxy reverso diante desse tipo de falha, restringindo o impacto da indisponibilidade à aplicação afetada.
+
+## Considerações finais
+
+Não possuo um homelab extenso. Contudo, ao observar soluções como F5, Citrix e VMware Avi Load Balancer, reflito sobre a importância da centralização e da padronização das configurações de infraestrutura.
+
+Durante um incidente, a ausência desses padrões pode dificultar a identificação de problemas e a realização de ajustes.
+
+Inicialmente, não considerava necessária a utilização de upstreams devido ao tamanho do meu ambiente. Entretanto, percebi que essa abordagem facilita a manutenção das referências aos servidores de destino e o gerenciamento das configurações do proxy reverso.
+
+Mesmo em um ambiente pequeno, a adoção dessas práticas pode contribuir para uma infraestrutura mais organizada, previsível e fácil de manter.
+
+## Referências
+
+- [Nginx — Module ngx_http_upstream_module](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)
+- [Nginx — Module ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+- [Docker — Networking overview](https://docs.docker.com/engine/network/)
+- [Repositório do meu homelab](https://github.com/lucasgpalves/homelab)

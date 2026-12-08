@@ -1,0 +1,91 @@
+---
+interface Props {
+  caption?: string;
+  note?: string;
+}
+
+const { caption = 'Native Nginx vs Docker Nginx', note } = Astro.props;
+const descId = 'nginx-os-vs-docker-desc';
+---
+
+<figure class="topo" aria-label={caption} aria-describedby={descId}>
+  <figcaption class="topo__caption">{caption}</figcaption>
+  <p class="topo__sr" id={descId}>
+    Left: Nginx stays up; only app-1 returns 502. Right: Nginx fails to start, so app-1, app-2, and app-3 are all unreachable.
+  </p>
+  <div class="topo__board topo__board--split">
+    <section class="topo__panel" aria-label="Native Nginx — fixed IP">
+      <h3 class="topo__panel-title">Native Nginx — fixed IP</h3>
+      {/* columns at x=14 / 130 / 246 (100px boxes, 16px gap); centers 64 / 180 / 296 */}
+      <svg class="topo__svg" viewBox="0 0 360 220" role="img" aria-hidden="true">
+        <path class="topo__wire" d="M180 60 V84 H64 V108 M180 84 V108 M180 84 H296 V108"></path>
+
+        <g class="topo__box topo__box--ok" transform="translate(80 8)">
+          <rect width="200" height="52" rx="8"></rect>
+          <text x="100" y="24">Nginx</text>
+          <text class="topo__sub" x="100" y="42">Operational</text>
+        </g>
+
+        <g class="topo__box topo__box--fail" transform="translate(14 108)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-1</text>
+        </g>
+        <text class="topo__status topo__status--fail" x="64" y="168">502</text>
+
+        <g class="topo__box topo__box--ok" transform="translate(130 108)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-2</text>
+        </g>
+        <text class="topo__status topo__status--ok" x="180" y="168">200</text>
+
+        <g class="topo__box topo__box--ok" transform="translate(246 108)">
+          <rect width="100" height="36" rx="8"></rect>
+          <text x="50" y="24">app-3</text>
+        </g>
+        <text class="topo__status topo__status--ok" x="296" y="168">200</text>
+      </svg>
+    </section>
+
+    <section class="topo__panel" aria-label="Docker Nginx — DNS unavailable">
+      <h3 class="topo__panel-title">Docker Nginx — DNS unavailable</h3>
+      <svg class="topo__svg" viewBox="0 0 360 230" role="img" aria-hidden="true">
+        <path class="topo__wire topo__wire--fail" d="M180 60 V84 H64 V108 M180 84 V108 M180 84 H296 V108"></path>
+
+        <g class="topo__box topo__box--fail" transform="translate(80 8)">
+          <rect width="200" height="52" rx="8"></rect>
+          <text x="100" y="24">Nginx</text>
+          <text class="topo__sub" x="100" y="42">Restarting</text>
+        </g>
+
+        <g class="topo__box topo__box--fail" transform="translate(14 108)">
+          <rect width="100" height="52" rx="8"></rect>
+          <text x="50" y="22">app-1</text>
+          <text class="topo__sub" x="50" y="40">hostname missing</text>
+        </g>
+
+        <g class="topo__box topo__box--ok" transform="translate(130 108)">
+          <rect width="100" height="52" rx="8"></rect>
+          <text x="50" y="32">app-2</text>
+        </g>
+
+        <g class="topo__box topo__box--ok" transform="translate(246 108)">
+          <rect width="100" height="52" rx="8"></rect>
+          <text x="50" y="32">app-3</text>
+        </g>
+
+        <g class="topo__banner" transform="translate(60 178)">
+          <rect width="240" height="36" rx="8"></rect>
+          <text x="120" y="24">All inaccessible</text>
+        </g>
+      </svg>
+    </section>
+  </div>
+  {
+    note && (
+      <p class="topo__goal">
+        <span class="topo__goal-mark" aria-hidden="true">→</span>
+        <span set:html={note} />
+      </p>
+    )
+  }
+</figure>

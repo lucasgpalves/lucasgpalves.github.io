@@ -1,0 +1,41 @@
+---
+title: Homelab
+date: 2026-11-25
+labels:
+  - DevOps
+  - Estudos
+  - CICD
+  - Gitea
+  - DroneCI
+  - Automação
+published: true
+---
+
+import HomelabFlow from '../../../components/diagrams/HomelabFlow.astro'
+
+Nos últimos dias venho montando um pedaço do homelab em torno de uma pergunta prática: dá para publicar no GitHub sem entregar o fluxo inteiro a ele — e ainda exigir validação antes do código sair do privado?
+
+A resposta que estou construindo usa **Gitea** e **Drone CI** na minha própria infraestrutura. O GitHub fica como espelho público; o deploy do site (GitHub Pages) só acontece no fim do caminho.
+
+## Fluxo
+
+<HomelabFlow
+  caption="Arquitetura do fluxo atual"
+  note="<strong>Objetivo:</strong> validar qualidade e segurança antes da exposição pública"
+/>
+
+Em uma frase: o código nasce no privado, toma banho no Drone e só então aparece no público.
+
+## O que a pipeline já barra
+
+Hoje o gate principal é segurança de segredos. A etapa `secrets` roda o [Gitleaks](https://github.com/gitleaks/gitleaks) e interrompe o build se encontrar credenciais ou material sensível. O mirror para o GitHub só dispara quando o evento é `push` em `main` **e** a pipeline termina em sucesso — pull request e branch colateral não vazam para o remoto público.
+
+Ainda estou amadurecendo testes automatizados e checagens de imagens Docker. A próxima etapa é forçar falhas de propósito e confirmar que, nesses casos, o push para o GitHub simplesmente não acontece.
+
+## Curiosidade
+
+Este próprio escrito — e o commit que o leva ao site — passa por esse caminho. O texto é editado e enviado ao Gitea; o Drone valida; só então o GitHub recebe a alteração e as Actions fazem o deploy. Se você está lendo esta página, o fluxo já cumpriu o ciclo pelo menos uma vez.
+
+Mais do que empilhar ferramentas, o objetivo é entender como elas se encadeiam, quais problemas cada etapa resolve e como deixar o processo um pouco mais confiável a cada iteração.
+
+Essa linha continua viva no site e no [homelab](https://github.com/lucasgpalves/homelab).

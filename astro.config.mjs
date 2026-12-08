@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import mdx from '@astrojs/mdx';
 import rehypeExternalLinks from 'rehype-external-links';
 
 // https://astro.build/config
@@ -9,6 +10,7 @@ export default defineConfig({
   base: '/',
   output: 'static',
   compressHTML: true,
+  integrations: [mdx()],
   markdown: {
     processor: unified({
       rehypePlugins: [

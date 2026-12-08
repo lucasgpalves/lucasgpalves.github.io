@@ -1,0 +1,105 @@
+---
+interface Props {
+  caption?: string;
+  note?: string;
+}
+
+const { caption = 'Name resolution flow', note } = Astro.props;
+const descId = 'nginx-dns-resolution-desc';
+---
+
+<figure class="topo" aria-label={caption} aria-describedby={descId}>
+  <figcaption class="topo__caption">{caption}</figcaption>
+  <p class="topo__sr" id={descId}>
+    Native Nginx resolves through the OS stack to /etc/hosts or the OS DNS resolver, then the network DNS server. Containerized Nginx uses Docker Embedded DNS at 127.0.0.11 for container names or external queries.
+  </p>
+  <div class="topo__board topo__board--split">
+    <section class="topo__panel" aria-label="Native Nginx">
+      <h3 class="topo__panel-title">Native Nginx</h3>
+      <svg class="topo__svg" viewBox="0 0 320 340" role="img" aria-hidden="true">
+        <path class="topo__wire" d="M160 52 V76"></path>
+        <path class="topo__wire" d="M160 128 V152 H80 V176 M160 152 H240 V176"></path>
+        <path class="topo__wire" d="M240 220 V244 H160 V268"></path>
+
+        <g class="topo__box topo__box--accent" transform="translate(60 8)">
+          <rect width="200" height="44" rx="8"></rect>
+          <text x="100" y="28">Nginx</text>
+        </g>
+
+        <g class="topo__box" transform="translate(60 76)">
+          <rect width="200" height="52" rx="8"></rect>
+          <text x="100" y="24">OS resolution</text>
+          <text class="topo__sub" x="100" y="42">NSS</text>
+        </g>
+
+        <g class="topo__box" transform="translate(10 176)">
+          <rect width="140" height="44" rx="8"></rect>
+          <text x="70" y="20">/etc/hosts</text>
+          <text class="topo__sub" x="70" y="36">local only</text>
+        </g>
+
+        <g class="topo__box" transform="translate(170 176)">
+          <rect width="140" height="44" rx="8"></rect>
+          <text x="70" y="28">OS DNS resolver</text>
+        </g>
+
+        <g class="topo__box topo__box--dns" transform="translate(60 268)">
+          <rect width="200" height="52" rx="8"></rect>
+          <text x="100" y="24">DNS server</text>
+          <text class="topo__code" x="100" y="42">10.1.1.3</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="topo__panel" aria-label="Containerized Nginx">
+      <h3 class="topo__panel-title">Containerized Nginx</h3>
+      <svg class="topo__svg" viewBox="0 0 320 428" role="img" aria-hidden="true">
+        <path class="topo__wire" d="M160 52 V76"></path>
+        <path class="topo__wire" d="M160 120 V144"></path>
+        <path class="topo__wire" d="M160 204 V228 H80 V268 M160 228 H240 V268"></path>
+        <path class="topo__wire" d="M240 312 V336 H160 V360"></path>
+
+        <g class="topo__box topo__box--accent" transform="translate(60 8)">
+          <rect width="200" height="44" rx="8"></rect>
+          <text x="100" y="28">Nginx</text>
+        </g>
+
+        <g class="topo__box" transform="translate(60 76)">
+          <rect width="200" height="44" rx="8"></rect>
+          <text x="100" y="28">Container resolver</text>
+        </g>
+
+        <g class="topo__box topo__box--docker" transform="translate(40 144)">
+          <rect width="240" height="60" rx="8"></rect>
+          <text x="120" y="26">Docker Embedded DNS</text>
+          <text class="topo__code" x="120" y="46">127.0.0.11</text>
+        </g>
+
+        <g class="topo__box topo__box--docker" transform="translate(10 268)">
+          <rect width="140" height="44" rx="8"></rect>
+          <text x="70" y="20">Container names</text>
+          <text class="topo__sub" x="70" y="36">service discovery</text>
+        </g>
+
+        <g class="topo__box" transform="translate(170 268)">
+          <rect width="140" height="44" rx="8"></rect>
+          <text x="70" y="28">External queries</text>
+        </g>
+
+        <g class="topo__box topo__box--dns" transform="translate(60 360)">
+          <rect width="200" height="52" rx="8"></rect>
+          <text x="100" y="24">DNS server</text>
+          <text class="topo__code" x="100" y="42">10.1.1.3</text>
+        </g>
+      </svg>
+    </section>
+  </div>
+  {
+    note && (
+      <p class="topo__goal">
+        <span class="topo__goal-mark" aria-hidden="true">→</span>
+        <span set:html={note} />
+      </p>
+    )
+  }
+</figure>

@@ -23,7 +23,7 @@ const projetos = defineCollection({
 
 const writing = defineCollection({
   /** Layout: writing/{pt|en}/meu-texto.md — locale e slug vêm do path. */
-  loader: glob({ pattern: '{pt,en}/*.md', base: './src/content/writing' }),
+  loader: glob({ pattern: '{pt,en}/*.{md,mdx}', base: './src/content/writing' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
