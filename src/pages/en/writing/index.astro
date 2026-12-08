@@ -1,18 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getBio } from '../../../data/bio';
 import { writingPath } from '../../../i18n/config';
-import { essayTitle } from '../../../i18n/content';
+import { essaySlug, essayTitle, listEssays } from '../../../i18n/content';
 import { useTranslations } from '../../../i18n/utils';
 
 const lang = 'en' as const;
 const bio = getBio(lang);
 const t = useTranslations(lang);
 
-const essays = (await getCollection('escritos'))
-  .filter((e) => e.data.published)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const essays = await listEssays(lang);
 ---
 
 <BaseLayout
@@ -33,9 +30,9 @@ const essays = (await getCollection('escritos'))
     <div class="container project-list">
       {
         essays.map((essay) => (
-          <a class="project-item" href={writingPath(lang, essay.id)}>
+          <a class="project-item" href={writingPath(lang, essaySlug(essay))}>
             <div>
-              <h3>{essayTitle(essay, lang)}</h3>
+              <h3>{essayTitle(essay)}</h3>
               <div class="meta">
                 {essay.data.labels.map((label) => (
                   <span class="chip">{label}</span>

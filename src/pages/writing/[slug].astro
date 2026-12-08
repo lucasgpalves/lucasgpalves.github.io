@@ -1,27 +1,36 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getBio } from '../../data/bio';
 import { localizePath, useTranslations } from '../../i18n/utils';
-import { essayTitle } from '../../i18n/content';
+import {
+  essayTitle,
+  getEssay,
+  getEssayAlternatePath,
+  listEssaySlugs,
+} from '../../i18n/content';
 
 export async function getStaticPaths() {
-  const essays = await getCollection('escritos');
-  return essays.map((essay) => ({
-    params: { slug: essay.id },
-    props: { essay },
+  const slugs = await listEssaySlugs('pt');
+  return slugs.map((slug) => ({
+    params: { slug },
   }));
 }
 
 const lang = 'pt' as const;
-const { essay } = Astro.props;
+const slug = Astro.params.slug!;
+const essay = await getEssay(slug, lang);
+if (!essay) {
+  return Astro.redirect('/404');
+}
 const { Content } = await render(essay);
 const bio = getBio(lang);
 const t = useTranslations(lang);
-const title = essayTitle(essay, lang);
+const title = essayTitle(essay);
+const alternatePath = await getEssayAlternatePath(essay, 'en');
 ---
 
-<BaseLayout lang={lang} title={`${title} | ${bio.name}`}>
+<BaseLayout lang={lang} title={`${title} | ${bio.name}`} alternatePath={alternatePath}>
   <article class="page-hero">
     <div class="container prose">
       <p class="eyebrow">{essay.data.date.toISOString().slice(0, 10)}</p>

@@ -21,15 +21,17 @@ const projetos = defineCollection({
   }),
 });
 
-const escritos = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/escritos' }),
+const writing = defineCollection({
+  /** Layout: writing/{pt|en}/meu-texto.md — locale e slug vêm do path. */
+  loader: glob({ pattern: '{pt,en}/*.md', base: './src/content/writing' }),
   schema: z.object({
     title: z.string(),
-    titleEn: z.string().optional(),
     date: z.coerce.date(),
     labels: z.array(z.string()).default([]),
     published: z.boolean().default(true),
+    /** Liga traduções com filenames diferentes (default = nome do arquivo). */
+    translationKey: z.string().optional(),
   }),
 });
 
-export const collections = { projetos, escritos };
+export const collections = { projetos, writing };

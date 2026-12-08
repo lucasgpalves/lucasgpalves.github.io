@@ -132,8 +132,7 @@ export const ui = {
     writingTitle: 'Notes & essays',
     writingLead:
       'Lab notes and DevFolio — study context, separate from professional delivery.',
-    writingNote:
-      'Essay bodies are currently in Portuguese; UI and navigation are in English.',
+    writingNote: '',
     backProjects: '← All projects',
     backWriting: '← All writing',
     repoLink: 'GitHub repository →',

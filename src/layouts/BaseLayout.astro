@@ -11,6 +11,8 @@ interface Props {
   title?: string;
   description?: string;
   lang?: Lang;
+  /** Path no outro idioma (ex.: escrito com slug traduzido). */
+  alternatePath?: string;
 }
 
 const lang: Lang = Astro.props.lang ?? 'pt';
@@ -19,12 +21,13 @@ const bio = getBio(lang);
 const {
   title = `${bio.name} | ${bio.label}`,
   description = bio.summary,
+  alternatePath,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alternateLang: Lang = lang === 'pt' ? 'en' : 'pt';
 const alternateHref = new URL(
-  switchLanguagePath(Astro.url.pathname, alternateLang),
+  alternatePath ?? switchLanguagePath(Astro.url.pathname, alternateLang),
   Astro.site,
 ).toString();
 const htmlLang = lang === 'en' ? 'en' : 'pt-BR';
@@ -65,7 +68,7 @@ const htmlLang = lang === 'en' ? 'en' : 'pt-BR';
   </head>
   <body>
     <div class="site-shell">
-      <Header lang={lang} />
+      <Header lang={lang} alternatePath={alternatePath} />
       <main>
         <slot />
       </main>

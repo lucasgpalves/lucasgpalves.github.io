@@ -7,30 +7,50 @@ export type Lang = keyof typeof languages;
 
 export const defaultLang: Lang = 'pt';
 
-/** Paths canônicos por idioma (sem slug dinâmico). */
+/** Segmentos de URL fixos (iguais em todos os idiomas). */
+export const segments = {
+  projects: 'projects',
+  about: 'about',
+  writing: 'writing',
+  cv: 'cv',
+} as const;
+
+export type PathKey = 'home' | keyof typeof segments;
+
+/** Prefixo de locale: PT sem prefixo, EN com `/en`. */
+export function localePrefix(lang: Lang): string {
+  return lang === 'en' ? '/en' : '';
+}
+
+export function localizePath(lang: Lang, key: PathKey): string {
+  if (key === 'home') return lang === 'en' ? '/en' : '/';
+  return `${localePrefix(lang)}/${segments[key]}`;
+}
+
+/** Paths canônicos por idioma (derivados dos segmentos). */
 export const paths = {
   pt: {
-    home: '/',
-    projects: '/projetos',
-    about: '/sobre',
-    writing: '/escritos',
-    cv: '/cv',
+    home: localizePath('pt', 'home'),
+    projects: localizePath('pt', 'projects'),
+    about: localizePath('pt', 'about'),
+    writing: localizePath('pt', 'writing'),
+    cv: localizePath('pt', 'cv'),
   },
   en: {
-    home: '/en',
-    projects: '/en/projects',
-    about: '/en/about',
-    writing: '/en/writing',
-    cv: '/en/cv',
+    home: localizePath('en', 'home'),
+    projects: localizePath('en', 'projects'),
+    about: localizePath('en', 'about'),
+    writing: localizePath('en', 'writing'),
+    cv: localizePath('en', 'cv'),
   },
 } as const;
 
 export function projectPath(lang: Lang, id: string) {
-  return lang === 'en' ? `/en/projects/${id}` : `/projetos/${id}`;
+  return `${localizePath(lang, 'projects')}/${id}`;
 }
 
 export function writingPath(lang: Lang, id: string) {
-  return lang === 'en' ? `/en/writing/${id}` : `/escritos/${id}`;
+  return `${localizePath(lang, 'writing')}/${id}`;
 }
 
 /** PDF estático em public/cv/ */

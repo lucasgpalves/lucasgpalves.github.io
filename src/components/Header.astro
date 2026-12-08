@@ -9,14 +9,23 @@ import { switchLanguagePath, useTranslations } from '../i18n/utils';
 
 interface Props {
   lang?: Lang;
+  /** Path no outro idioma (ex.: escrito com slug traduzido). */
+  alternatePath?: string;
 }
 
 const lang: Lang = Astro.props.lang ?? 'pt';
 const bio = getBio(lang);
 const t = useTranslations(lang);
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
-const ptHref = switchLanguagePath(pathname, 'pt');
-const enHref = switchLanguagePath(pathname, 'en');
+const { alternatePath } = Astro.props;
+const ptHref =
+  lang === 'en' && alternatePath
+    ? alternatePath
+    : switchLanguagePath(pathname, 'pt');
+const enHref =
+  lang === 'pt' && alternatePath
+    ? alternatePath
+    : switchLanguagePath(pathname, 'en');
 
 const links = [
   { href: localizePath(lang, 'projects'), label: t('navProjects') },
