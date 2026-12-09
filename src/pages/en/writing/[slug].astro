@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getBio } from '../../../data/bio';
 import { localizePath, useTranslations } from '../../../i18n/utils';
 import {
+  essayDateIso,
   essayTitle,
   getEssay,
   getEssayAlternatePath,
@@ -28,12 +29,20 @@ const bio = getBio(lang);
 const t = useTranslations(lang);
 const title = essayTitle(essay);
 const alternatePath = await getEssayAlternatePath(essay, 'pt');
+const published = essayDateIso(essay.data.date);
+const reviewed = essay.data.lastReviewed
+  ? essayDateIso(essay.data.lastReviewed)
+  : undefined;
+const dateLine =
+  reviewed && reviewed !== published
+    ? `${published} · ${t('essayReviewed')} ${reviewed}`
+    : published;
 ---
 
 <BaseLayout lang={lang} title={`${title} | ${bio.name}`} alternatePath={alternatePath}>
   <article class="page-hero">
     <div class="container prose">
-      <p class="eyebrow">{essay.data.date.toISOString().slice(0, 10)}</p>
+      <p class="eyebrow">{dateLine}</p>
       <h1>{title}</h1>
       <div class="meta" style="margin-top: 1rem;">
         {essay.data.labels.map((label) => <span class="chip">{label}</span>)}

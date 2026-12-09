@@ -59,6 +59,7 @@ export const ui = {
     writingLead:
       'Lab e DevFolio — contexto de estudo, separado das entregas profissionais.',
     writingNote: '',
+    essayReviewed: 'atualizado',
     backProjects: '← Todos os projetos',
     backWriting: '← Todos os escritos',
     repoLink: 'Repositório no GitHub →',
@@ -133,6 +134,7 @@ export const ui = {
     writingLead:
       'Lab notes and DevFolio — study context, separate from professional delivery.',
     writingNote: '',
+    essayReviewed: 'updated',
     backProjects: '← All projects',
     backWriting: '← All writing',
     repoLink: 'GitHub repository →',

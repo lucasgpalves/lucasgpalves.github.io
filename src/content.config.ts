@@ -27,6 +27,8 @@ const writing = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    /** Docs vivos: atualiza sem criar post novo; ordenação usa esta data se existir. */
+    lastReviewed: z.coerce.date().optional(),
     labels: z.array(z.string()).default([]),
     published: z.boolean().default(true),
     /** Liga traduções com filenames diferentes (default = nome do arquivo). */

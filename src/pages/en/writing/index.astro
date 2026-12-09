@@ -2,7 +2,13 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getBio } from '../../../data/bio';
 import { writingPath } from '../../../i18n/config';
-import { essaySlug, essayTitle, listEssays } from '../../../i18n/content';
+import {
+  essayDateIso,
+  essayFreshness,
+  essaySlug,
+  essayTitle,
+  listEssays,
+} from '../../../i18n/content';
 import { useTranslations } from '../../../i18n/utils';
 
 const lang = 'en' as const;
@@ -40,7 +46,7 @@ const essays = await listEssays(lang);
               </div>
             </div>
             <span class="status">
-              {essay.data.date.toISOString().slice(0, 10)}
+              {essayDateIso(essayFreshness(essay))}
             </span>
           </a>
         ))

@@ -32,6 +32,16 @@ export function essayTitle(essay: Essay): string {
   return essay.data.title;
 }
 
+/** Data ISO (YYYY-MM-DD) sem horário. */
+export function essayDateIso(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/** Relevância na listagem: revisão recente sobe o doc vivo. */
+export function essayFreshness(essay: Essay): Date {
+  return essay.data.lastReviewed ?? essay.data.date;
+}
+
 /** Pares com nomes diferentes usam `translationKey`; senão, o filename. */
 export function essayTranslationKey(essay: Essay): string {
   return essay.data.translationKey ?? essaySlug(essay);
@@ -64,7 +74,9 @@ export async function listEssays(lang: Lang): Promise<Essay[]> {
     'writing',
     (essay) => essayLocale(essay) === lang && essay.data.published,
   );
-  return essays.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return essays.sort(
+    (a, b) => essayFreshness(b).valueOf() - essayFreshness(a).valueOf(),
+  );
 }
 
 /** Slug do irmão no outro idioma (via translationKey), se existir. */
