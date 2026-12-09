@@ -1,0 +1,209 @@
+---
+title: Reverse proxy maintenance
+date: 2026-12-08
+labels:
+  - Nginx
+  - Study
+  - Docker
+published: true
+---
+
+import NginxOsVsDocker from '../../../components/diagrams/NginxOsVsDocker.astro'
+import NginxHttpScenario from '../../../components/diagrams/NginxHttpScenario.astro'
+import NginxUpstreamModels from '../../../components/diagrams/NginxUpstreamModels.astro'
+import NginxDnsResolution from '../../../components/diagrams/NginxDnsResolution.astro'
+
+## Identify the problem
+
+After rebooting my homelab devices, I ran into an access failure with the applications that initially seemed related to name resolution. So I started investigating.
+
+On my desktop:
+
+```bash
+nslookup aplicacao.example.com
+```
+
+On my host-1, responsible for the DNS service (dnsmasq):
+
+```bash
+nslookup aplicacao.example.com
+```
+
+On my host-2:
+
+```bash
+nslookup aplicacao.example.com
+```
+
+Ok... the name is resolving, but why isn't any application responding if name resolution is working?
+
+```bash
+docker ps -a
+```
+
+Checking the containers' state, I found that Nginx was restarting.
+
+I had found a possible problem. Now I needed to understand why it was happening.
+
+```bash
+docker logs nginx
+```
+
+The Nginx container couldn't resolve the name of one of the applications referenced in its configuration, preventing it from starting.
+
+After restoring the unavailable application, Nginx started working again.
+
+But how do I keep one unavailable application from affecting the others?
+
+## Upstreams and dynamic name resolution
+
+One of the solutions I found was the use of upstreams with dynamic name resolution.
+
+But would this same problem happen if Nginx were installed directly on the OS, instead of being containerized?
+
+It depends. In a scenario where Nginx uses fixed IP addresses, one unavailable application may result in an error `502 Bad Gateway`, without compromising the reverse proxy or access to the other applications.
+
+In my containerized environment, however, an unavailable container resulted in a hostname resolution failure during Nginx startup.
+
+<NginxOsVsDocker caption="Nginx on the OS × Nginx in Docker" />
+
+The difference is in when the failure occurs: during the loading of the configuration or during communication with the application.
+
+Using upstreams lets you separate destination definitions from the proxy configuration. Combined with dynamic name resolution, it also reduces the dependency on DNS records being immediately available at startup.
+
+## Implementation scenario
+
+Consider a network made up of:
+
+- A DNS server
+- An Nginx reverse proxy
+- Three independent HTTP applications
+
+<NginxHttpScenario caption="Example scenario" />
+
+The DNS records for the application servers are shown below:
+
+| IP Address | Hostname |
+|---|---|
+| 10.1.1.11 | app-1.example.com |
+| 10.1.1.12 | app-2.example.com |
+| 10.1.1.13 | app-3.example.com |
+
+Here comes another modeling decision: one upstream per independent application or one shared upstream for replicas of the same service?
+
+<NginxUpstreamModels caption="Independent apps × replicated instances" />
+
+For each application, we can use one independent upstream.
+
+```nginx
+# conf.d/app.conf
+
+upstream app_1_web {
+    zone app_1_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-1.example.com:80 resolve;
+}
+
+upstream app_2_web {
+    zone app_2_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-2.example.com:80 resolve;
+}
+
+upstream app_3_web {
+    zone app_3_web 64k;
+
+    include /etc/nginx/snippets/resolver.conf;
+
+    server app-3.example.com:80 resolve;
+}
+```
+
+The `zone` directive creates a shared memory zone among Nginx workers, while the `resolve` parameter lets you dynamically track IP address changes for the server names.
+
+Using this feature requires open source Nginx version 1.27.3 or later.
+
+## Centralizing configuration
+
+During the implementation, I noticed there was a lot of duplication in my configuration files. How could I improve that?
+
+One approach I adopted was to centralize reusable settings in snippets. This way, when I need the same settings in another application, I just reference the file with the `include` directive.
+
+```nginx
+# snippets/resolver.conf
+
+resolver 10.1.1.3 valid=30s;
+resolver_timeout 5s;
+```
+
+In this hypothetical scenario, we use the network's DNS server. In the custom Docker network, we can use the internal resolver at `127.0.0.11` to resolve container names.
+
+<NginxDnsResolution caption="Native resolution × Docker Embedded DNS" />
+
+The same reuse principle can be applied to the headers forwarded to the applications.
+
+```nginx
+# snippets/proxy-headers.conf
+
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
+Centralizing these settings makes it easier to manage and reuse rules across services, letting you set defaults and define exceptions based on each application's needs.
+
+An example of this is the [Gitea configuration in my homelab](https://github.com/lucasgpalves/homelab/blob/main/nginx/conf.d/gitea.conf#L20), which has a specific need around request size.
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name aplicacao.example.com;
+
+    # TLS certificate settings omitted.
+
+    # Exception for an application that receives larger files.
+    client_max_body_size 1g;
+
+    location / {
+        proxy_pass http://app_1_web;
+
+        include /etc/nginx/snippets/proxy-headers.conf;
+    }
+}
+```
+
+In this example, the exception is set in the `server` context, so it applies to that application without changing the limit for the others.
+
+It's important to document these exceptions to make maintenance easier and to understand each service's specific needs.
+
+## Validating the implementation
+
+I tested the configuration, stopped another application, and checked whether the other services stayed available.
+
+It's working. After all, I'm at home, and one advantage of having a homelab is the freedom to run these experiments.
+
+Before this change, a container hostname resolution failure during Nginx startup compromised access to all applications.
+
+With dynamic upstream resolution, I was able to improve the reverse proxy's resilience to this kind of failure, limiting the impact of the outage to the affected application.
+
+## Final considerations
+
+I don't have a large homelab. Still, looking at solutions like F5, Citrix, and VMware Avi Load Balancer, I reflect on how important it is to centralize and standardize infrastructure configuration.
+
+During an incident, the lack of these standards can make it harder to identify problems and make adjustments.
+
+At first, I didn't think upstreams were necessary given the size of my environment. But I realized this approach makes it easier to maintain destination server references and manage reverse proxy settings.
+
+Even in a small environment, adopting these practices can lead to infrastructure that is more organized, predictable, and easier to maintain.
+
+## References
+
+- [Nginx — Module ngx_http_upstream_module](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)
+- [Nginx — Module ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+- [Docker — Networking overview](https://docs.docker.com/engine/network/)
+- [My homelab repository](https://github.com/lucasgpalves/homelab)
