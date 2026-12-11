@@ -524,6 +524,122 @@ html[data-theme='dark'] .btn-primary:hover {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
   line-height: 1.15;
+  scroll-margin-top: 5.5rem;
+}
+
+.essay-header {
+  margin-bottom: 1.5rem;
+}
+
+.essay-layout {
+  display: block;
+}
+
+.essay-body {
+  margin-top: 0.5rem;
+}
+
+.toc {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border-left: 2px solid var(--line);
+}
+
+.toc .eyebrow {
+  margin: 0 0 0.55rem 0.85rem;
+}
+
+.toc-track {
+  --toc-y: 0px;
+  --toc-h: 0px;
+  position: relative;
+}
+
+.toc-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--toc-h);
+  transform: translate3d(0, var(--toc-y), 0);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.toc-track--ready .toc-indicator {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toc-list {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.toc-item a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 0.4rem 0.75rem 0.4rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  transition: color 0.2s ease;
+}
+
+.toc-item a:hover {
+  color: var(--accent-strong);
+}
+
+.toc-item a.is-active {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.toc-depth-3 a {
+  padding-left: 1.55rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-track--ready .toc-indicator {
+    transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .essay-layout:has(> .toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 68ch) minmax(12rem, 15rem);
+    column-gap: clamp(1.75rem, 3vw, 2.5rem);
+    justify-content: start;
+    align-items: start;
+  }
+
+  .essay-layout:has(> .toc) > .essay-body {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .essay-layout:has(> .toc) > .toc {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+  }
 }
 
 .prose p,

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
 import { getBio } from '../../data/bio';
 import { localizePath, useTranslations } from '../../i18n/utils';
 import {
@@ -24,7 +25,7 @@ const essay = await getEssay(slug, lang);
 if (!essay) {
   return Astro.redirect('/404');
 }
-const { Content } = await render(essay);
+const { Content, headings } = await render(essay);
 const bio = getBio(lang);
 const t = useTranslations(lang);
 const title = essayTitle(essay);
@@ -41,18 +42,23 @@ const dateLine =
 
 <BaseLayout lang={lang} title={`${title} | ${bio.name}`} alternatePath={alternatePath}>
   <article class="page-hero">
-    <div class="container prose">
-      <p class="eyebrow">{dateLine}</p>
-      <h1>{title}</h1>
-      <div class="meta" style="margin-top: 1rem;">
-        {essay.data.labels.map((label) => <span class="chip">{label}</span>)}
+    <div class="container">
+      <header class="essay-header prose">
+        <p class="eyebrow">{dateLine}</p>
+        <h1>{title}</h1>
+        <div class="meta" style="margin-top: 1rem;">
+          {essay.data.labels.map((label) => <span class="chip">{label}</span>)}
+        </div>
+      </header>
+      <div class="essay-layout">
+        <TableOfContents headings={headings} title={t('tocTitle')} />
+        <div class="essay-body prose">
+          <Content />
+          <p style="margin-top: 2.5rem;">
+            <a href={localizePath(lang, 'writing')}>{t('backWriting')}</a>
+          </p>
+        </div>
       </div>
-      <div style="margin-top: 2rem;">
-        <Content />
-      </div>
-      <p style="margin-top: 2.5rem;">
-        <a href={localizePath(lang, 'writing')}>{t('backWriting')}</a>
-      </p>
     </div>
   </article>
 </BaseLayout>
