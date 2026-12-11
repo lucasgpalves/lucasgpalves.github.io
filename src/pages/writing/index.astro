@@ -1,55 +1,7 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getBio } from '../../data/bio';
-import { writingPath } from '../../i18n/config';
-import {
-  essayDateIso,
-  essayFreshness,
-  essaySlug,
-  essayTitle,
-  listEssays,
-} from '../../i18n/content';
-import { useTranslations } from '../../i18n/utils';
+import WritingIndexPage from '../../views/WritingIndexPage.astro';
 
 const lang = 'pt' as const;
-const bio = getBio(lang);
-const t = useTranslations(lang);
-
-const essays = await listEssays(lang);
 ---
 
-<BaseLayout
-  lang={lang}
-  title={`${t('navWriting')} | ${bio.name}`}
-  description={t('writingLead')}
->
-  <section class="page-hero">
-    <div class="container">
-      <p class="eyebrow">{t('writingEyebrow')}</p>
-      <h1>{t('writingTitle')}</h1>
-      <p>{t('writingLead')}</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container project-list">
-      {
-        essays.map((essay) => (
-          <a class="project-item" href={writingPath(lang, essaySlug(essay))}>
-            <div>
-              <h3>{essayTitle(essay)}</h3>
-              <div class="meta">
-                {essay.data.labels.map((label) => (
-                  <span class="chip">{label}</span>
-                ))}
-              </div>
-            </div>
-            <span class="status">
-              {essayDateIso(essayFreshness(essay))}
-            </span>
-          </a>
-        ))
-      }
-    </div>
-  </section>
-</BaseLayout>
+<WritingIndexPage lang={lang} />

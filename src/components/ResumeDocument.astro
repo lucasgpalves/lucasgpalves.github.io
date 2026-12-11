@@ -2,35 +2,26 @@
 import { getBio } from '../data/bio';
 import type { Lang } from '../i18n/config';
 
+import { useTranslations } from '../i18n/utils';
+
 interface Props {
-  lang?: Lang;
+  lang: Lang;
 }
 
-const lang: Lang = Astro.props.lang ?? 'pt';
+const lang = Astro.props.lang;
 const bio = getBio(lang);
+const t = useTranslations(lang);
 
-const labels =
-  lang === 'en'
-    ? {
-        experience: 'Experience',
-        skills: 'Technical skills',
-        certifications: 'Certifications',
-        languages: 'Languages',
-        education: 'Education',
-        courses: 'Selected courses',
-        volunteer: 'Volunteer',
-        present: 'Present',
-      }
-    : {
-        experience: 'Experiência',
-        skills: 'Competências técnicas',
-        certifications: 'Certificações',
-        languages: 'Idiomas',
-        education: 'Formação',
-        courses: 'Cursos selecionados',
-        volunteer: 'Voluntariado',
-        present: 'Presente',
-      };
+const labels = {
+  experience: t('cvExperience'),
+  skills: t('cvSkills'),
+  certifications: t('cvCertifications'),
+  languages: t('cvLanguages'),
+  education: t('cvEducation'),
+  courses: t('cvCourses'),
+  volunteer: t('cvVolunteer'),
+  present: t('cvPresent'),
+};
 
 const github = bio.profiles.find((p) => p.network === 'GitHub')?.url;
 const linkedin = bio.profiles.find((p) => p.network === 'LinkedIn')?.url;

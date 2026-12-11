@@ -1,0 +1,66 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import ContentMeta from '../components/ui/ContentMeta.astro';
+import { getBio } from '../data/bio';
+import type { Lang } from '../i18n/config';
+import {
+  essayDateIso,
+  essayTitle,
+  getEssay,
+  getEssayAlternatePath,
+} from '../i18n/content';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const essay = await getEssay(slug, lang);
+if (!essay) {
+  return Astro.redirect(lang === 'en' ? '/en/404' : '/404');
+}
+
+const { Content, headings } = await render(essay);
+const bio = getBio(lang);
+const t = useTranslations(lang);
+const title = essayTitle(essay);
+const alternatePath = await getEssayAlternatePath(
+  essay,
+  lang === 'en' ? 'pt' : 'en',
+);
+const published = essayDateIso(essay.data.date);
+const reviewed = essay.data.lastReviewed
+  ? essayDateIso(essay.data.lastReviewed)
+  : undefined;
+const dateLine =
+  reviewed && reviewed !== published
+    ? `${published} · ${t('essayReviewed')} ${reviewed}`
+    : published;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${title} | ${bio.name}`}
+  alternatePath={alternatePath}
+>
+  <article class="page-hero">
+    <div class="container essay-layout">
+      <header class="essay-header prose">
+        <p class="eyebrow">{dateLine}</p>
+        <h1>{title}</h1>
+        <ContentMeta labels={essay.data.labels} />
+      </header>
+      <TableOfContents headings={headings} title={t('tocTitle')} />
+      <div class="essay-body prose">
+        <Content />
+        <p class="content-spacer-xl">
+          <a href={localizePath(lang, 'writing')}>{t('backWriting')}</a>
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

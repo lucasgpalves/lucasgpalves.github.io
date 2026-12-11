@@ -1,44 +1,102 @@
 ---
+import type { Lang } from '../../i18n/config';
+import DiagramFrame from './DiagramFrame.astro';
+
 interface Props {
+  lang?: Lang;
   caption?: string;
-  note?: string;
+  noteLabel?: string;
+  noteText?: string;
 }
 
-const { caption = 'Current flow architecture', note } = Astro.props;
+const { lang = 'pt', caption, noteLabel, noteText } = Astro.props;
+
+const copy = {
+  pt: {
+    caption: 'Arquitetura do fluxo atual',
+    noteLabel: 'Objetivo',
+    noteText: 'validar qualidade e segurança antes da exposição pública',
+    development: 'Desenvolvimento',
+    localMachine: 'Máquina local',
+    localDesc: 'desenvolvimento local e git',
+    pushCommit: 'push / commit',
+    homelab: 'Homelab',
+    ownInfra: 'Infraestrutura própria',
+    privateRepo: 'repositório privado',
+    webhook: 'webhook',
+    tests: 'Testes',
+    secrets: 'Segredos',
+    gate: 'Publica só se tudo estiver OK',
+    publish: 'publish · main + sucesso',
+    publicZone: 'Público',
+    publicMirror: 'repositório público (espelho)',
+    deploy: 'deploy',
+    pages: 'build Astro e publicação',
+  },
+  en: {
+    caption: 'Current flow architecture',
+    noteLabel: 'Goal',
+    noteText: 'validate quality and security before public exposure',
+    development: 'Development',
+    localMachine: 'Local machine',
+    localDesc: 'local development and git',
+    pushCommit: 'push / commit',
+    homelab: 'Homelab',
+    ownInfra: 'Own infrastructure',
+    privateRepo: 'private repository',
+    webhook: 'webhook',
+    tests: 'Tests',
+    secrets: 'Secrets',
+    gate: 'Publishes only if everything is OK',
+    publish: 'publish · main + success',
+    publicZone: 'Public',
+    publicMirror: 'public repository (mirror)',
+    deploy: 'deploy',
+    pages: 'Astro build and publish',
+  },
+}[lang];
+
+const resolvedCaption = caption ?? copy.caption;
+const resolvedNoteLabel = noteLabel ?? copy.noteLabel;
+const resolvedNoteText = noteText ?? copy.noteText;
 ---
 
-<figure class="flow-diagram" aria-label={caption}>
-  <figcaption class="flow-diagram__caption">{caption}</figcaption>
+<DiagramFrame
+  class="flow-diagram"
+  caption={resolvedCaption}
+  noteLabel={resolvedNoteLabel}
+  noteText={resolvedNoteText}
+>
   <div class="flow-diagram__board">
-    <section class="flow-zone flow-zone--dev" aria-label="Development">
+    <section class="flow-zone flow-zone--dev" aria-label={copy.development}>
       <header class="flow-zone__head">
         <span class="flow-zone__mark" aria-hidden="true"><span class="flow-tech flow-tech--git"></span></span>
-        <span class="flow-zone__label">Development</span>
+        <span class="flow-zone__label">{copy.development}</span>
       </header>
       <div class="flow-node">
-        <span class="flow-node__title"><span class="flow-tech flow-tech--laptop" aria-hidden="true"></span><strong>Local machine</strong></span>
-        <span>local development and git</span>
+        <span class="flow-node__title"><span class="flow-tech flow-tech--laptop" aria-hidden="true"></span><strong>{copy.localMachine}</strong></span>
+        <span>{copy.localDesc}</span>
       </div>
     </section>
     <div class="flow-edge" aria-hidden="true">
       <span class="flow-edge__line"></span>
-      <span class="flow-edge__label">push / commit</span>
+      <span class="flow-edge__label">{copy.pushCommit}</span>
     </div>
-    <section class="flow-zone flow-zone--lab" aria-label="Homelab">
+    <section class="flow-zone flow-zone--lab" aria-label={copy.homelab}>
       <header class="flow-zone__head">
         <span class="flow-zone__mark" aria-hidden="true"><span class="flow-tech flow-tech--house"></span></span>
         <div>
-          <span class="flow-zone__label">Homelab</span>
-          <span class="flow-zone__sub">Own infrastructure</span>
+          <span class="flow-zone__label">{copy.homelab}</span>
+          <span class="flow-zone__sub">{copy.ownInfra}</span>
         </div>
       </header>
       <div class="flow-node">
         <span class="flow-node__title"><span class="flow-tech flow-tech--gitea" aria-hidden="true"></span><strong>Gitea</strong></span>
-        <span>private repository</span>
+        <span>{copy.privateRepo}</span>
       </div>
       <div class="flow-edge flow-edge--inner" aria-hidden="true">
         <span class="flow-edge__line"></span>
-        <span class="flow-edge__label">webhook</span>
+        <span class="flow-edge__label">{copy.webhook}</span>
       </div>
       <div class="flow-node flow-node--ci">
         <div class="flow-node__row">
@@ -47,7 +105,7 @@ const { caption = 'Current flow architecture', note } = Astro.props;
         <ul class="flow-checks">
           <li class="flow-check flow-check--soon">
             <span class="flow-tech flow-tech--flask" aria-hidden="true"></span>
-            <strong>Tests</strong>
+            <strong>{copy.tests}</strong>
           </li>
           <li class="flow-check flow-check--soon">
             <span class="flow-tech flow-tech--docker" aria-hidden="true"></span>
@@ -55,41 +113,33 @@ const { caption = 'Current flow architecture', note } = Astro.props;
           </li>
           <li class="flow-check flow-check--live">
             <span class="flow-tech flow-tech--lock" aria-hidden="true"></span>
-            <strong>Secrets</strong>
+            <strong>{copy.secrets}</strong>
           </li>
         </ul>
-        <p class="flow-gate">Publishes only if everything is OK</p>
+        <p class="flow-gate">{copy.gate}</p>
       </div>
     </section>
     <div class="flow-edge" aria-hidden="true">
       <span class="flow-edge__line"></span>
-      <span class="flow-edge__label">publish · main + success</span>
+      <span class="flow-edge__label">{copy.publish}</span>
     </div>
-    <section class="flow-zone flow-zone--public" aria-label="Public">
+    <section class="flow-zone flow-zone--public" aria-label={copy.publicZone}>
       <header class="flow-zone__head">
         <span class="flow-zone__mark" aria-hidden="true"><span class="flow-tech flow-tech--github"></span></span>
-        <span class="flow-zone__label">Public</span>
+        <span class="flow-zone__label">{copy.publicZone}</span>
       </header>
       <div class="flow-node">
         <span class="flow-node__title"><span class="flow-tech flow-tech--github" aria-hidden="true"></span><strong>GitHub</strong></span>
-        <span>public repository (mirror)</span>
+        <span>{copy.publicMirror}</span>
       </div>
       <div class="flow-edge flow-edge--inner" aria-hidden="true">
         <span class="flow-edge__line"></span>
-        <span class="flow-edge__label">deploy</span>
+        <span class="flow-edge__label">{copy.deploy}</span>
       </div>
       <div class="flow-node">
         <span class="flow-node__title"><span class="flow-tech flow-tech--githubactions" aria-hidden="true"></span><strong>Actions → Pages</strong></span>
-        <span>Astro build and publish</span>
+        <span>{copy.pages}</span>
       </div>
     </section>
   </div>
-  {
-    note && (
-      <p class="flow-diagram__goal">
-        <span class="flow-diagram__goal-mark" aria-hidden="true">→</span>
-        <span set:html={note} />
-      </p>
-    )
-  }
-</figure>
+</DiagramFrame>

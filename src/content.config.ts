@@ -1,13 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const projetos = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/projetos' }),
+const projects = defineCollection({
+  /** Layout: projects/{pt|en}/meu-projeto.md — locale e slug vêm do path. */
+  loader: glob({ pattern: '{pt,en}/*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
-    titleEn: z.string(),
     summary: z.string(),
-    summaryEn: z.string(),
     date: z.coerce.number(),
     labels: z.array(z.string()),
     featured: z.boolean().default(false),
@@ -18,6 +17,9 @@ const projetos = defineCollection({
     order: z.number().default(100),
     repo: z.string().url().optional(),
     image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    /** Liga traduções com filenames diferentes (default = nome do arquivo). */
+    translationKey: z.string().optional(),
   }),
 });
 
@@ -36,4 +38,4 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { projetos, writing };
+export const collections = { projects, writing };

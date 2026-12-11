@@ -1,0 +1,29 @@
+---
+interface Props {
+  labels?: string[];
+  /** ISO date for <time datetime>. */
+  datetime?: string;
+  /** Localized display string for the time. */
+  dateLabel?: string;
+  status?: string;
+}
+
+const { labels = [], datetime, dateLabel, status } = Astro.props;
+---
+
+<div class="meta">
+  {
+    labels.map((label) => (
+      <span class="chip">{label}</span>
+    ))
+  }
+  <slot />
+  {
+    datetime && dateLabel && (
+      <time class="status" datetime={datetime}>
+        {dateLabel}
+      </time>
+    )
+  }
+  {status && !datetime && <span class="status">{status}</span>}
+</div>

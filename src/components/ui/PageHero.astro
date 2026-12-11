@@ -1,0 +1,22 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  /** Extra muted line under the lead (e.g. location). */
+  sublead?: string;
+}
+
+const { eyebrow, title, lead, sublead } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="container">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    {lead && <p>{lead}</p>}
+    {sublead && <p class="page-hero-sublead">{sublead}</p>}
+    <slot name="cta" />
+    <slot />
+  </div>
+</section>

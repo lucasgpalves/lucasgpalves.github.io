@@ -23,7 +23,7 @@ npm run preview
 | Caminho | Uso |
 | --- | --- |
 | `src/data/bio.ts` | Bio, skills, experiência |
-| `src/content/projetos/` | Case studies (Markdown) |
+| `src/content/projects/` | Case studies (Markdown) |
 | `src/content/escritos/` | Notas / DevFolio |
 | `src/styles/global.css` | Design tokens |
 

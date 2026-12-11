@@ -1,0 +1,237 @@
+.prose {
+  max-width: 68ch;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  scroll-margin-top: 5.5rem;
+}
+
+.essay-header {
+  margin-bottom: 1.5rem;
+}
+
+.essay-layout {
+  display: block;
+}
+
+.essay-body {
+  margin-top: 0.5rem;
+}
+
+.toc {
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.toc-details {
+  border-left: 2px solid var(--line);
+}
+
+.toc-summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.15rem 0 0.15rem 0.85rem;
+}
+
+.toc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-summary .eyebrow {
+  margin: 0;
+}
+
+.toc-track {
+  --toc-y: 0px;
+  --toc-h: 0px;
+  position: relative;
+}
+
+.toc-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--toc-h);
+  transform: translate3d(0, var(--toc-y), 0);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.toc-track--ready .toc-indicator {
+  transition:
+    transform var(--motion-med),
+    height var(--motion-med);
+}
+
+.toc-list {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.toc-item a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 0.4rem 0.75rem 0.4rem 0.85rem;
+  border-radius: 0 8px 8px 0;
+  transition: color var(--motion-fast);
+}
+
+.toc-item a:hover {
+  color: var(--accent-strong);
+}
+
+.toc-item a.is-active {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.toc-depth-3 a {
+  padding-left: 1.55rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-track--ready .toc-indicator {
+    transition: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .toc-summary {
+    pointer-events: none;
+    cursor: default;
+    margin-bottom: 0.55rem;
+  }
+
+  /*
+    Prosa + TOC as one unit, centered in the container.
+    justify-content: start left leftover width only on the right and made
+    the page feel heavier on the left; equal free space on both sides
+    restores visual balance without widening the gutter.
+  */
+  .essay-layout:has(> .toc) {
+    display: grid;
+    grid-template-columns: minmax(0, 68ch) minmax(11rem, 13.5rem);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1rem, 1.5vw, 1.5rem);
+    justify-content: center;
+    align-items: start;
+  }
+
+  .essay-layout:has(> .toc) > .essay-header {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 1.25rem;
+  }
+
+  .essay-layout:has(> .toc) > .essay-body {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .essay-layout:has(> .toc) > .toc {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin: 0;
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    max-height: calc(100vh - 6.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.prose p,
+.prose li {
+  color: var(--ink-muted);
+}
+
+.prose ul {
+  padding-left: 1.2rem;
+}
+
+.prose pre,
+.prose pre.astro-code {
+  margin: 1.5rem 0;
+  padding: 1.4rem 1.6rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
+
+.prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-solid) 70%, transparent);
+  font-size: 0.9em;
+}
+
+.prose pre code {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.prose table {
+  display: table;
+  width: max-content;
+  max-width: 100%;
+  margin: 1.75rem auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.prose th,
+.prose td {
+  padding: 0.85rem 1.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.prose td {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+
+.prose tr:last-child th,
+.prose tr:last-child td {
+  border-bottom: 0;
+}

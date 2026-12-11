@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentMeta from '../components/ui/ContentMeta.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import { getBio } from '../data/bio';
+import { writingPath, type Lang } from '../i18n/config';
+import {
+  essayDateIso,
+  essayDateLocalized,
+  essayFreshness,
+  essaySlug,
+  essayTitle,
+  listEssays,
+} from '../i18n/content';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bio = getBio(lang);
+const t = useTranslations(lang);
+const essays = await listEssays(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t('navWriting')} | ${bio.name}`}
+  description={t('writingLead')}
+>
+  <PageHero
+    eyebrow={t('writingEyebrow')}
+    title={t('writingTitle')}
+    lead={t('writingLead')}
+  >
+    {t('writingNote') ? <p class="i18n-note">{t('writingNote')}</p> : null}
+  </PageHero>
+
+  <section class="section">
+    <div class="container project-list">
+      {
+        essays.map((essay) => {
+          const fresh = essayFreshness(essay);
+          return (
+            <a class="project-item" href={writingPath(lang, essaySlug(essay))}>
+              <div>
+                <h2 class="project-item-title">{essayTitle(essay)}</h2>
+                <ContentMeta labels={essay.data.labels} />
+              </div>
+              <time class="status" datetime={essayDateIso(fresh)}>
+                {essayDateLocalized(fresh, lang)}
+              </time>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

@@ -1,64 +1,14 @@
 ---
-import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import TableOfContents from '../../components/TableOfContents.astro';
-import { getBio } from '../../data/bio';
-import { localizePath, useTranslations } from '../../i18n/utils';
-import {
-  essayDateIso,
-  essayTitle,
-  getEssay,
-  getEssayAlternatePath,
-  listEssaySlugs,
-} from '../../i18n/content';
+import EssayPage from '../../views/EssayPage.astro';
+import { listEssaySlugs } from '../../i18n/content';
 
 export async function getStaticPaths() {
   const slugs = await listEssaySlugs('pt');
-  return slugs.map((slug) => ({
-    params: { slug },
-  }));
+  return slugs.map((slug) => ({ params: { slug } }));
 }
 
 const lang = 'pt' as const;
 const slug = Astro.params.slug!;
-const essay = await getEssay(slug, lang);
-if (!essay) {
-  return Astro.redirect('/404');
-}
-const { Content, headings } = await render(essay);
-const bio = getBio(lang);
-const t = useTranslations(lang);
-const title = essayTitle(essay);
-const alternatePath = await getEssayAlternatePath(essay, 'en');
-const published = essayDateIso(essay.data.date);
-const reviewed = essay.data.lastReviewed
-  ? essayDateIso(essay.data.lastReviewed)
-  : undefined;
-const dateLine =
-  reviewed && reviewed !== published
-    ? `${published} · ${t('essayReviewed')} ${reviewed}`
-    : published;
 ---
 
-<BaseLayout lang={lang} title={`${title} | ${bio.name}`} alternatePath={alternatePath}>
-  <article class="page-hero">
-    <div class="container">
-      <header class="essay-header prose">
-        <p class="eyebrow">{dateLine}</p>
-        <h1>{title}</h1>
-        <div class="meta" style="margin-top: 1rem;">
-          {essay.data.labels.map((label) => <span class="chip">{label}</span>)}
-        </div>
-      </header>
-      <div class="essay-layout">
-        <TableOfContents headings={headings} title={t('tocTitle')} />
-        <div class="essay-body prose">
-          <Content />
-          <p style="margin-top: 2.5rem;">
-            <a href={localizePath(lang, 'writing')}>{t('backWriting')}</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </article>
-</BaseLayout>
+<EssayPage lang={lang} slug={slug} />

@@ -65,7 +65,7 @@ Depende. Em um cenário no qual o Nginx utiliza endereços IP fixos, a indisponi
 
 No meu ambiente containerizado, entretanto, a indisponibilidade de um container resultou em uma falha de resolução do seu hostname durante a inicialização do Nginx.
 
-<NginxOsVsDocker caption="Nginx no SO × Nginx no Docker" />
+<NginxOsVsDocker lang="pt" />
 
 A diferença está no momento em que a falha ocorre: durante o carregamento das configurações ou durante a comunicação com a aplicação.
 
@@ -79,7 +79,7 @@ Considere uma rede composta por:
 - Um proxy reverso Nginx (10.1.1.5);
 - Três aplicações HTTP independentes.
 
-<NginxHttpScenario caption="Cenário de exemplo" />
+<NginxHttpScenario lang="pt" />
 
 Os registros DNS dos servidores das aplicações são representados abaixo:
 
@@ -91,7 +91,7 @@ Os registros DNS dos servidores das aplicações são representados abaixo:
 
 Aqui entra outra decisão de modelagem: um upstream por aplicação independente ou um upstream compartilhado por réplicas do mesmo serviço?
 
-<NginxUpstreamModels caption="Independent apps × replicated instances" />
+<NginxUpstreamModels lang="pt" />
 
 Para cada aplicação, podemos estabelecer um upstream independente.
 
@@ -142,7 +142,7 @@ resolver_timeout 5s;
 
 No cenário hipotético, utilizamos o servidor DNS da rede. Em uma rede personalizada do Docker, podemos utilizar o resolvedor interno disponibilizado em `127.0.0.11` para resolver os nomes dos containers.
 
-<NginxDnsResolution caption="Native resolution × Docker Embedded DNS" />
+<NginxDnsResolution lang="pt" />
 
 O mesmo princípio de reutilização pode ser aplicado aos cabeçalhos encaminhados às aplicações.
 

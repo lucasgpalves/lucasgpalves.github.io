@@ -16,25 +16,34 @@ const show = entries.length >= minCount;
 
 {
   show && (
-    <nav class="toc" data-toc aria-labelledby="toc-heading">
-      <p class="eyebrow" id="toc-heading">
-        {title}
-      </p>
-      <div class="toc-track">
-        <div class="toc-indicator" aria-hidden="true"></div>
-        <ol class="toc-list">
-          {entries.map((heading) => (
-            <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <nav class="toc" data-toc aria-label={title}>
+      <details class="toc-details" data-toc-details>
+        <summary class="toc-summary">
+          <span class="eyebrow" id="toc-heading">{title}</span>
+        </summary>
+        <div class="toc-track">
+          <div class="toc-indicator" aria-hidden="true"></div>
+          <ol class="toc-list">
+            {entries.map((heading) => (
+              <li class:list={['toc-item', `toc-depth-${heading.depth}`]}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </details>
     </nav>
   )
 }
 
 <script>
+  function syncTocDetails() {
+    const desktop = window.matchMedia('(min-width: 960px)').matches;
+    document.querySelectorAll<HTMLDetailsElement>('[data-toc-details]').forEach((el) => {
+      if (desktop) el.open = true;
+    });
+  }
+
   function initToc(nav: HTMLElement) {
     const track = nav.querySelector<HTMLElement>('.toc-track');
     const indicator = nav.querySelector<HTMLElement>('.toc-indicator');
@@ -96,13 +105,14 @@ const show = entries.length >= minCount;
 
       if (!activeLink) return;
       moveIndicator(activeLink);
-      activeLink.scrollIntoView({
-        block: 'nearest',
-        behavior: reduceMotion ? 'auto' : 'smooth',
-      });
+      if (window.matchMedia('(min-width: 960px)').matches) {
+        activeLink.scrollIntoView({
+          block: 'nearest',
+          behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+      }
     };
 
-    /** Header sticky + breathing room — section stays current until the next crosses. */
     const TOP_OFFSET = 96;
 
     const update = () => {
@@ -123,13 +133,26 @@ const show = entries.length >= minCount;
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', () => {
+      syncTocDetails();
       const active = sections.find(({ el }) => el.id === activeId)?.link;
       if (active) moveIndicator(active);
       onScroll();
     });
     window.addEventListener('hashchange', update);
+
+    nav.querySelectorAll('.toc-list a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (!window.matchMedia('(min-width: 960px)').matches) {
+          const details = nav.querySelector<HTMLDetailsElement>('[data-toc-details]');
+          if (details) details.open = false;
+        }
+      });
+    });
+
+    syncTocDetails();
     update();
   }
 
+  syncTocDetails();
   document.querySelectorAll<HTMLElement>('[data-toc]').forEach(initToc);
 </script>

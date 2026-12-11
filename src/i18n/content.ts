@@ -1,21 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { paths, writingPath, type Lang } from './config';
+import { paths, projectPath, writingPath, type Lang } from './config';
 
 export type Essay = CollectionEntry<'writing'>;
-
-export function projectTitle(
-  project: CollectionEntry<'projetos'>,
-  lang: Lang,
-) {
-  return lang === 'en' ? project.data.titleEn : project.data.title;
-}
-
-export function projectSummary(
-  project: CollectionEntry<'projetos'>,
-  lang: Lang,
-) {
-  return lang === 'en' ? project.data.summaryEn : project.data.summary;
-}
+export type Project = CollectionEntry<'projects'>;
 
 /** Entry id: `pt/devfolio` ou `en/devfolio`. */
 export function essayLocale(essay: Essay): Lang {
@@ -35,6 +22,15 @@ export function essayTitle(essay: Essay): string {
 /** Data ISO (YYYY-MM-DD) sem horário. */
 export function essayDateIso(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+/** Data localizada para UI. */
+export function essayDateLocalized(date: Date, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'pt-BR', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
 }
 
 /** Relevância na listagem: revisão recente sobe o doc vivo. */
@@ -104,4 +100,81 @@ export async function getEssayAlternatePath(
   const slug = await getEssayAlternateSlug(essay, targetLang);
   if (slug) return writingPath(targetLang, slug);
   return paths[targetLang].writing;
+}
+
+/* ── Projects (espelha writing) ─────────────────────────────── */
+
+export function projectLocale(project: Project): Lang {
+  const [locale] = project.id.split('/');
+  return locale === 'en' ? 'en' : 'pt';
+}
+
+export function projectSlug(project: Project): string {
+  const parts = project.id.split('/');
+  return parts[parts.length - 1] ?? project.id;
+}
+
+export function projectTitle(project: Project, _lang?: Lang): string {
+  return project.data.title;
+}
+
+export function projectSummary(project: Project, _lang?: Lang): string {
+  return project.data.summary;
+}
+
+export function projectTranslationKey(project: Project): string {
+  return project.data.translationKey ?? projectSlug(project);
+}
+
+export async function listProjectSlugs(lang: Lang): Promise<string[]> {
+  const projects = await listProjects(lang);
+  return projects.map((project) => projectSlug(project));
+}
+
+export async function getProject(
+  slug: string,
+  lang: Lang,
+): Promise<Project | undefined> {
+  const projects = await getCollection(
+    'projects',
+    (project) =>
+      projectLocale(project) === lang && projectSlug(project) === slug,
+  );
+  return projects[0];
+}
+
+export async function listProjects(
+  lang: Lang,
+  filter?: (project: Project) => boolean,
+): Promise<Project[]> {
+  const projects = await getCollection(
+    'projects',
+    (project) =>
+      projectLocale(project) === lang && (filter ? filter(project) : true),
+  );
+  return projects.sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getProjectAlternateSlug(
+  project: Project,
+  targetLang: Lang,
+): Promise<string | undefined> {
+  const key = projectTranslationKey(project);
+  const siblings = await getCollection(
+    'projects',
+    (entry) =>
+      projectLocale(entry) === targetLang &&
+      projectTranslationKey(entry) === key,
+  );
+  const sibling = siblings[0];
+  return sibling ? projectSlug(sibling) : undefined;
+}
+
+export async function getProjectAlternatePath(
+  project: Project,
+  targetLang: Lang,
+): Promise<string> {
+  const slug = await getProjectAlternateSlug(project, targetLang);
+  if (slug) return projectPath(targetLang, slug);
+  return paths[targetLang].projects;
 }

@@ -5,23 +5,27 @@ import '../styles/global.css';
 import { getBio } from '../data/bio';
 import type { Lang } from '../i18n/config';
 import { paths } from '../i18n/config';
-import { switchLanguagePath } from '../i18n/utils';
+import { switchLanguagePath, useTranslations } from '../i18n/utils';
 
 interface Props {
   title?: string;
   description?: string;
-  lang?: Lang;
+  lang: Lang;
   /** Path no outro idioma (ex.: escrito com slug traduzido). */
   alternatePath?: string;
+  /** Absolute or site-relative OG image path. */
+  ogImage?: string;
 }
 
-const lang: Lang = Astro.props.lang ?? 'pt';
+const lang = Astro.props.lang;
 const bio = getBio(lang);
+const t = useTranslations(lang);
 
 const {
   title = `${bio.name} | ${bio.label}`,
   description = bio.summary,
   alternatePath,
+  ogImage = '/favicon.svg',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -31,6 +35,7 @@ const alternateHref = new URL(
   Astro.site,
 ).toString();
 const htmlLang = lang === 'en' ? 'en' : 'pt-BR';
+const ogImageUrl = new URL(ogImage, Astro.site).toString();
 ---
 
 <!doctype html>
@@ -51,7 +56,9 @@ const htmlLang = lang === 'en' ? 'en' : 'pt-BR';
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'pt_BR'} />
+    <meta name="twitter:card" content="summary" />
     <title>{title}</title>
     <script is:inline>
       (() => {
@@ -67,9 +74,10 @@ const htmlLang = lang === 'en' ? 'en' : 'pt-BR';
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">{t('skipToContent')}</a>
     <div class="site-shell">
       <Header lang={lang} alternatePath={alternatePath} />
-      <main>
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <Footer lang={lang} />

@@ -1,21 +1,27 @@
 ---
+import type { Lang } from '../../i18n/config';
+import { diagramLang, nginxCopy } from './i18n';
+import '../../styles/diagrams.css';
+
 interface Props {
+  lang?: Lang;
   caption?: string;
-  note?: string;
 }
 
-const { caption = 'Name resolution flow', note } = Astro.props;
+const lang = diagramLang(Astro.props.lang);
+const copy = nginxCopy[lang].dns;
+const caption = Astro.props.caption ?? copy.caption;
 const descId = 'nginx-dns-resolution-desc';
 ---
 
 <figure class="topo" aria-label={caption} aria-describedby={descId}>
   <figcaption class="topo__caption">{caption}</figcaption>
   <p class="topo__sr" id={descId}>
-    Native Nginx resolves through the OS stack to /etc/hosts or the OS DNS resolver, then the network DNS server. Containerized Nginx uses Docker Embedded DNS at 127.0.0.11 for container names or external queries.
+    {copy.description}
   </p>
   <div class="topo__board topo__board--split">
-    <section class="topo__panel" aria-label="Native Nginx">
-      <h3 class="topo__panel-title">Native Nginx</h3>
+    <section class="topo__panel" aria-label={copy.leftPanel}>
+      <h3 class="topo__panel-title">{copy.leftPanel}</h3>
       <svg class="topo__svg" viewBox="0 0 320 340" role="img" aria-hidden="true">
         <path class="topo__wire" d="M160 52 V76"></path>
         <path class="topo__wire" d="M160 128 V152 H80 V176 M160 152 H240 V176"></path>
@@ -28,14 +34,14 @@ const descId = 'nginx-dns-resolution-desc';
 
         <g class="topo__box" transform="translate(60 76)">
           <rect width="200" height="52" rx="8"></rect>
-          <text x="100" y="24">OS resolution</text>
+          <text x="100" y="24">{copy.osResolution}</text>
           <text class="topo__sub" x="100" y="42">NSS</text>
         </g>
 
         <g class="topo__box" transform="translate(10 176)">
           <rect width="140" height="44" rx="8"></rect>
           <text x="70" y="20">/etc/hosts</text>
-          <text class="topo__sub" x="70" y="36">local only</text>
+          <text class="topo__sub" x="70" y="36">{copy.localOnly}</text>
         </g>
 
         <g class="topo__box" transform="translate(170 176)">
@@ -51,8 +57,8 @@ const descId = 'nginx-dns-resolution-desc';
       </svg>
     </section>
 
-    <section class="topo__panel" aria-label="Containerized Nginx">
-      <h3 class="topo__panel-title">Containerized Nginx</h3>
+    <section class="topo__panel" aria-label={copy.rightPanel}>
+      <h3 class="topo__panel-title">{copy.rightPanel}</h3>
       <svg class="topo__svg" viewBox="0 0 320 428" role="img" aria-hidden="true">
         <path class="topo__wire" d="M160 52 V76"></path>
         <path class="topo__wire" d="M160 120 V144"></path>
@@ -94,12 +100,4 @@ const descId = 'nginx-dns-resolution-desc';
       </svg>
     </section>
   </div>
-  {
-    note && (
-      <p class="topo__goal">
-        <span class="topo__goal-mark" aria-hidden="true">→</span>
-        <span set:html={note} />
-      </p>
-    )
-  }
 </figure>

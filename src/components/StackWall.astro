@@ -3,24 +3,24 @@ import { getBio } from '../data/bio';
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 
+import SectionHeader from './ui/SectionHeader.astro';
+
 interface Props {
-  lang?: Lang;
+  lang: Lang;
 }
 
-const lang: Lang = Astro.props.lang ?? 'pt';
+const lang = Astro.props.lang;
 const bio = getBio(lang);
 const t = useTranslations(lang);
 ---
 
 <section class="section" id="stack">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">{t('stackEyebrow')}</p>
-        <h2>{t('stackTitle')}</h2>
-        <p>{t('stackLead')}</p>
-      </div>
-    </div>
+    <SectionHeader
+      eyebrow={t('stackEyebrow')}
+      title={t('stackTitle')}
+      lead={t('stackLead')}
+    />
     <div class="stack-grid">
       {
         bio.skills.map((skill) => (

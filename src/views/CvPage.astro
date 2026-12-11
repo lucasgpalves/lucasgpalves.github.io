@@ -1,0 +1,25 @@
+---
+import CvLayout from '../layouts/CvLayout.astro';
+import ResumeDocument from '../components/ResumeDocument.astro';
+import { cvPdfPath, type Lang } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<CvLayout lang={lang}>
+  <div class="cv-shell">
+    <div class="cv-toolbar">
+      <a href={localizePath(lang, 'home')}>{t('cvBackSite')}</a>
+      <a class="primary" href={cvPdfPath(lang)} download>
+        {t('cvDownloadPdf')}
+      </a>
+    </div>
+    <ResumeDocument lang={lang} />
+  </div>
+</CvLayout>

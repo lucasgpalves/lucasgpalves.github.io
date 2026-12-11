@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StackWall from '../components/StackWall.astro';
+import KeyValueList from '../components/ui/KeyValueList.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Timeline from '../components/ui/Timeline.astro';
+import TimelineItem from '../components/ui/TimelineItem.astro';
+import { getBio } from '../data/bio';
+import { cvPdfPath, type Lang } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bio = getBio(lang);
+const t = useTranslations(lang);
+
+const certItems = bio.certifications.map((item) => ({
+  name: item.name,
+  value: `${item.issuer} · ${item.date}`,
+  href: item.url,
+}));
+
+const languageItems = bio.languages.map((item) => ({
+  name: item.language,
+  value: item.fluency,
+}));
+---
+
+<BaseLayout lang={lang} title={`${t('navAbout')} | ${bio.name}`} description={bio.summary}>
+  <PageHero
+    eyebrow={t('aboutEyebrow')}
+    title={bio.name}
+    lead={bio.summary}
+    sublead={bio.location}
+  >
+    <div slot="cta" class="cta-row">
+      {
+        bio.profiles.map((profile) => (
+          <a
+            class="btn btn-ghost"
+            href={profile.url}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {profile.network}
+          </a>
+        ))
+      }
+      <a class="btn btn-ghost" href={cvPdfPath(lang)} download>{t('ctaCv')}</a>
+      <a class="btn btn-ghost" href={localizePath(lang, 'cv')}>{t('ctaCvView')}</a>
+      <a class="btn btn-primary" href={`mailto:${bio.email}`}>{t('email')}</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow={t('experienceEyebrow')} title={t('experienceTitle')} />
+      <Timeline>
+        {
+          bio.work.map((job) => (
+            <TimelineItem
+              title={`${job.position}${'company' in job && job.company ? ` — ${job.company}` : ''}`}
+              when={`${job.startDate} — ${job.endDate}${'status' in job && job.status ? ` · ${job.status}` : ''}`}
+              summary={job.summary}
+            >
+              <ul class="prose">
+                {job.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </TimelineItem>
+          ))
+        }
+      </Timeline>
+    </div>
+  </section>
+
+  <StackWall lang={lang} />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow={t('certsEyebrow')} title={t('certsTitle')} />
+      <KeyValueList items={certItems} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow={t('languagesEyebrow')} title={t('languagesTitle')} />
+      <KeyValueList items={languageItems} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow={t('educationEyebrow')} title={t('educationTitle')} />
+      <Timeline>
+        {
+          bio.education.map((edu) => (
+            <TimelineItem
+              title={`${edu.studyType}, ${edu.area}`}
+              when={`${edu.institution} · ${edu.startDate} — ${edu.endDate}`}
+            />
+          ))
+        }
+        {
+          bio.volunteer.map((item) => (
+            <TimelineItem
+              title={`${item.position} — ${item.organization}`}
+              when={`${item.startDate} — ${item.endDate}`}
+              summary={item.summary}
+            />
+          ))
+        }
+      </Timeline>
+    </div>
+  </section>
+</BaseLayout>

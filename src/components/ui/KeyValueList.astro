@@ -1,0 +1,30 @@
+---
+interface Item {
+  name: string;
+  value: string;
+  href?: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="language-list">
+  {
+    items.map((item) => (
+      <li>
+        {item.href ? (
+          <a class="language-name" href={item.href} target="_blank" rel="noopener noreferrer">
+            {item.name}
+          </a>
+        ) : (
+          <span class="language-name">{item.name}</span>
+        )}
+        <span class="language-level">{item.value}</span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,58 @@
+---
+import '../../styles/diagrams.css';
+
+interface Props {
+  caption: string;
+  /** Optional accessible description (visually hidden). */
+  description?: string;
+  descriptionId?: string;
+  class?: string;
+  noteLabel?: string;
+  noteText?: string;
+}
+
+const {
+  caption,
+  description,
+  descriptionId,
+  class: className = 'topo',
+  noteLabel,
+  noteText,
+} = Astro.props;
+
+const hasNote = Boolean(noteLabel || noteText || Astro.slots.has('note'));
+---
+
+<figure
+  class={className}
+  aria-label={caption}
+  aria-describedby={description && descriptionId ? descriptionId : undefined}
+>
+  <figcaption class={`${className}__caption`}>{caption}</figcaption>
+  {
+    description && descriptionId && (
+      <p class={`${className}__sr`} id={descriptionId}>
+        {description}
+      </p>
+    )
+  }
+  <slot />
+  {
+    hasNote && (
+      <p class={`${className}__goal`}>
+        <span class={`${className}__goal-mark`} aria-hidden="true">→</span>
+        <span>
+          <slot name="note">
+            {noteLabel ? (
+              <>
+                <strong>{noteLabel}:</strong> {noteText}
+              </>
+            ) : (
+              noteText
+            )}
+          </slot>
+        </span>
+      </p>
+    )
+  }
+</figure>

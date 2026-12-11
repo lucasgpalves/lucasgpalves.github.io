@@ -2,16 +2,20 @@
 import type { CollectionEntry } from 'astro:content';
 import type { Lang } from '../i18n/config';
 import { projectPath } from '../i18n/config';
-import { projectSummary, projectTitle } from '../i18n/content';
+import {
+  projectSlug,
+  projectSummary,
+  projectTitle,
+} from '../i18n/content';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
-  projects: CollectionEntry<'projetos'>[];
+  projects: CollectionEntry<'projects'>[];
   showContext?: boolean;
-  lang?: Lang;
+  lang: Lang;
 }
 
-const { projects, showContext = false, lang = 'pt' } = Astro.props;
+const { projects, showContext = false, lang } = Astro.props;
 const t = useTranslations(lang);
 
 const contextLabel = {
@@ -23,10 +27,10 @@ const contextLabel = {
 <div class="project-list">
   {
     projects.map((project) => (
-      <a class="project-item" href={projectPath(lang, project.id)}>
+      <a class="project-item" href={projectPath(lang, projectSlug(project))}>
         <div>
-          <h3>{projectTitle(project, lang)}</h3>
-          <p>{projectSummary(project, lang)}</p>
+          <h3>{projectTitle(project)}</h3>
+          <p>{projectSummary(project)}</p>
           <div class="meta">
             {showContext && (
               <span class="chip chip-context">{contextLabel[project.data.context]}</span>

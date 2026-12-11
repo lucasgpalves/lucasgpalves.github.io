@@ -1,20 +1,26 @@
 ---
+import type { Lang } from '../../i18n/config';
+import { diagramLang, nginxCopy } from './i18n';
+import '../../styles/diagrams.css';
+
 interface Props {
+  lang?: Lang;
   caption?: string;
-  note?: string;
 }
 
-const { caption = 'HTTP architecture scenario', note } = Astro.props;
+const lang = diagramLang(Astro.props.lang);
+const copy = nginxCopy[lang].httpScenario;
+const caption = Astro.props.caption ?? copy.caption;
 const descId = 'nginx-http-scenario-desc';
 ---
 
 <figure class="topo" aria-label={caption} aria-describedby={descId}>
   <figcaption class="topo__caption">{caption}</figcaption>
   <p class="topo__sr" id={descId}>
-    HTTP client reaches Nginx. Nginx may query DNS at 10.1.1.3, then proxies to app-1, app-2, and app-3.
+    {copy.description}
   </p>
   <div class="topo__board">
-    <section class="topo__panel" aria-label="Client to upstream flow">
+    <section class="topo__panel" aria-label={copy.flow}>
       <svg class="topo__svg" viewBox="0 0 520 320" role="img" aria-hidden="true">
         <path class="topo__wire" d="M260 52 V108"></path>
         <path class="topo__wire topo__wire--dashed" d="M150 140 H170"></path>
@@ -61,12 +67,4 @@ const descId = 'nginx-http-scenario-desc';
       </svg>
     </section>
   </div>
-  {
-    note && (
-      <p class="topo__goal">
-        <span class="topo__goal-mark" aria-hidden="true">→</span>
-        <span set:html={note} />
-      </p>
-    )
-  }
 </figure>

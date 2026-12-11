@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import { getBio } from '../data/bio';
+import type { Lang } from '../i18n/config';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bio = getBio(lang);
+const t = useTranslations(lang);
+---
+
+<BaseLayout lang={lang} title={`${t('notFoundTitle')} | ${bio.name}`}>
+  <PageHero
+    eyebrow={t('notFoundEyebrow')}
+    title={t('notFoundHeading')}
+    lead={t('notFoundLead')}
+  >
+    <div slot="cta" class="cta-row">
+      <a class="btn btn-primary" href={localizePath(lang, 'home')}>{t('notFoundCta')}</a>
+    </div>
+  </PageHero>
+</BaseLayout>

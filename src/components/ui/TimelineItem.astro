@@ -1,0 +1,16 @@
+---
+interface Props {
+  title: string;
+  when?: string;
+  summary?: string;
+}
+
+const { title, when, summary } = Astro.props;
+---
+
+<div class="timeline-item">
+  <h3>{title}</h3>
+  {when && <p class="when">{when}</p>}
+  {summary && <p class="timeline-summary">{summary}</p>}
+  <slot />
+</div>

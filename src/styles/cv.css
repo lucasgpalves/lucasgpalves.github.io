@@ -1,16 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import './tokens.css';
 
 :root {
-  --cv-ink: #0c1524;
-  --cv-muted: #3a4a63;
-  --cv-accent: #163a6b;
-  --cv-accent-strong: #0f2a52;
-  --cv-line: rgba(12, 21, 36, 0.14);
-  --cv-bg: #f3f6fb;
-  --cv-surface: #ffffff;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --cv-ink: var(--ink);
+  --cv-muted: var(--ink-muted);
+  --cv-accent: var(--accent);
+  --cv-accent-strong: var(--accent-strong);
+  --cv-line: var(--line);
+  --cv-bg: var(--bg-1);
+  --cv-surface: var(--surface-solid);
 }
 
 * {

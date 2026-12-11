@@ -4,10 +4,10 @@ import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
-  lang?: Lang;
+  lang: Lang;
 }
 
-const lang: Lang = Astro.props.lang ?? 'pt';
+const lang = Astro.props.lang;
 const bio = getBio(lang);
 const t = useTranslations(lang);
 const year = new Date().getFullYear();

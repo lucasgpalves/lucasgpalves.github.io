@@ -1,19 +1,21 @@
 ---
+import Menu from '@lucide/astro/icons/menu';
 import Moon from '@lucide/astro/icons/moon';
 import Settings from '@lucide/astro/icons/settings';
 import Sun from '@lucide/astro/icons/sun';
+import X from '@lucide/astro/icons/x';
 import { getBio } from '../data/bio';
 import type { Lang } from '../i18n/config';
 import { localizePath } from '../i18n/utils';
 import { switchLanguagePath, useTranslations } from '../i18n/utils';
 
 interface Props {
-  lang?: Lang;
+  lang: Lang;
   /** Path no outro idioma (ex.: escrito com slug traduzido). */
   alternatePath?: string;
 }
 
-const lang: Lang = Astro.props.lang ?? 'pt';
+const lang = Astro.props.lang;
 const bio = getBio(lang);
 const t = useTranslations(lang);
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -32,16 +34,31 @@ const links = [
   { href: localizePath(lang, 'writing'), label: t('navWriting') },
   { href: localizePath(lang, 'about'), label: t('navAbout') },
 ];
+
+const firstName = bio.name.split(' ')[0];
 ---
 
 <header class="site-header">
   <div class="container nav">
     <a class="brand" href={localizePath(lang, 'home')}>
-      {bio.name.split(' ')[0]} <span>Alves</span>
+      <span class="brand-full">{firstName} <span>Alves</span></span>
+      <span class="brand-short">{firstName} <span>A.</span></span>
     </a>
     <div class="nav-right">
-      <nav aria-label={t('navAria')}>
-        <ul class="nav-links">
+      <button
+        type="button"
+        class="nav-menu-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="site-nav-links"
+        aria-label={t('navMenuOpen')}
+      >
+        <Menu class="nav-menu-icon nav-menu-icon--open" size={18} stroke-width={1.8} aria-hidden="true" />
+        <X class="nav-menu-icon nav-menu-icon--close" size={18} stroke-width={1.8} aria-hidden="true" />
+      </button>
+
+      <nav aria-label={t('navAria')} data-nav>
+        <ul class="nav-links" id="site-nav-links">
           {
             links.map((link) => {
               const current =
@@ -77,9 +94,10 @@ const links = [
           data-settings-panel
           hidden
           role="dialog"
+          aria-modal="true"
           aria-label={t('settingsTitle')}
         >
-          <p class="settings-heading">{t('settingsTitle')}</p>
+          <p class="settings-heading" id="settings-heading">{t('settingsTitle')}</p>
 
           <div class="settings-group">
             <p class="settings-label">{t('settingsLanguage')}</p>
@@ -136,6 +154,8 @@ const links = [
   define:vars={{
     openLabel: t('settingsAria'),
     closeLabel: t('settingsCloseAria'),
+    navOpenLabel: t('navMenuOpen'),
+    navCloseLabel: t('navMenuClose'),
   }}
 >
   function currentTheme() {
@@ -159,6 +179,14 @@ const links = [
     syncThemeButtons();
   }
 
+  function focusableIn(root) {
+    return [
+      ...root.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ];
+  }
+
   function setSettingsOpen(root, open) {
     const toggle = root.querySelector('[data-settings-toggle]');
     const panel = root.querySelector('[data-settings-panel]');
@@ -167,6 +195,21 @@ const links = [
     toggle.setAttribute('aria-label', open ? closeLabel : openLabel);
     panel.hidden = !open;
     root.classList.toggle('is-open', open);
+    if (open) {
+      const first = focusableIn(panel)[0];
+      first?.focus();
+    } else {
+      toggle.focus();
+    }
+  }
+
+  function setNavOpen(open) {
+    const toggle = document.querySelector('[data-nav-toggle]');
+    const nav = document.querySelector('[data-nav]');
+    if (!toggle || !nav) return;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? navCloseLabel : navOpenLabel);
+    document.documentElement.classList.toggle('nav-open', open);
   }
 
   document.querySelectorAll('[data-settings]').forEach((root) => {
@@ -175,6 +218,7 @@ const links = [
 
     toggle.addEventListener('click', (event) => {
       event.stopPropagation();
+      setNavOpen(false);
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       setSettingsOpen(root, open);
     });
@@ -186,18 +230,42 @@ const links = [
     });
   });
 
+  const navToggle = document.querySelector('[data-nav-toggle]');
+  navToggle?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    document.querySelectorAll('[data-settings].is-open').forEach((root) => {
+      setSettingsOpen(root, false);
+    });
+    const open = navToggle.getAttribute('aria-expanded') !== 'true';
+    setNavOpen(open);
+  });
+
   document.addEventListener('click', (event) => {
     document.querySelectorAll('[data-settings].is-open').forEach((root) => {
       if (!root.contains(event.target)) setSettingsOpen(root, false);
     });
+    const nav = document.querySelector('[data-nav]');
+    const toggle = document.querySelector('[data-nav-toggle]');
+    if (
+      document.documentElement.classList.contains('nav-open') &&
+      nav &&
+      toggle &&
+      !nav.contains(event.target) &&
+      !toggle.contains(event.target)
+    ) {
+      setNavOpen(false);
+    }
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     document.querySelectorAll('[data-settings].is-open').forEach((root) => {
       setSettingsOpen(root, false);
-      root.querySelector('[data-settings-toggle]')?.focus();
     });
+    if (document.documentElement.classList.contains('nav-open')) {
+      setNavOpen(false);
+      document.querySelector('[data-nav-toggle]')?.focus();
+    }
   });
 
   syncThemeButtons();

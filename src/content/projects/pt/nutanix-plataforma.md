@@ -1,8 +1,6 @@
 ---
 title: Nutanix — operação de plataforma
-titleEn: "Nutanix — platform operations"
 summary: Administração e automação em Nutanix (Ansible), com operação de VMs em ambiente multi-hipervisor.
-summaryEn: "Nutanix administration and automation (Ansible), operating VMs in a multi-hypervisor environment."
 date: 2025
 labels:
   - Nutanix

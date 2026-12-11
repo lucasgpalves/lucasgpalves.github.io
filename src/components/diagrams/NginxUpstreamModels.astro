@@ -1,21 +1,27 @@
 ---
+import type { Lang } from '../../i18n/config';
+import { diagramLang, nginxCopy } from './i18n';
+import '../../styles/diagrams.css';
+
 interface Props {
+  lang?: Lang;
   caption?: string;
-  note?: string;
 }
 
-const { caption = 'Upstream models', note } = Astro.props;
+const lang = diagramLang(Astro.props.lang);
+const copy = nginxCopy[lang].upstream;
+const caption = Astro.props.caption ?? copy.caption;
 const descId = 'nginx-upstream-models-desc';
 ---
 
 <figure class="topo" aria-label={caption} aria-describedby={descId}>
   <figcaption class="topo__caption">{caption}</figcaption>
   <p class="topo__sr" id={descId}>
-    Left: one upstream per independent app. Right: one upstream with multiple replicas of the same app.
+    {copy.description}
   </p>
   <div class="topo__board topo__board--split">
-    <section class="topo__panel" aria-label="Independent applications">
-      <h3 class="topo__panel-title">Independent applications</h3>
+    <section class="topo__panel" aria-label={copy.leftPanel}>
+      <h3 class="topo__panel-title">{copy.leftPanel}</h3>
       {/* columns at x=14 / 130 / 246 (100px boxes, 16px gap); centers 64 / 180 / 296 */}
       <svg class="topo__svg" viewBox="0 0 360 260" role="img" aria-hidden="true">
         <path class="topo__wire" d="M180 52 V76 H64 V100 M180 76 V100 M180 76 H296 V100"></path>
@@ -56,8 +62,8 @@ const descId = 'nginx-upstream-models-desc';
       </svg>
     </section>
 
-    <section class="topo__panel" aria-label="Replicated application">
-      <h3 class="topo__panel-title">Replicated application</h3>
+    <section class="topo__panel" aria-label={copy.rightPanel}>
+      <h3 class="topo__panel-title">{copy.rightPanel}</h3>
       <svg class="topo__svg" viewBox="0 0 360 240" role="img" aria-hidden="true">
         <path class="topo__wire" d="M180 52 V76"></path>
         <path class="topo__wire" d="M180 136 V160 H64 V184 M180 160 V184 M180 160 H296 V184"></path>
@@ -88,12 +94,4 @@ const descId = 'nginx-upstream-models-desc';
       </svg>
     </section>
   </div>
-  {
-    note && (
-      <p class="topo__goal">
-        <span class="topo__goal-mark" aria-hidden="true">→</span>
-        <span set:html={note} />
-      </p>
-    )
-  }
 </figure>

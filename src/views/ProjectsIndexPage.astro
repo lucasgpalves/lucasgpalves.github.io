@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { getBio } from '../data/bio';
+import type { Lang } from '../i18n/config';
+import { listProjects } from '../i18n/content';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bio = getBio(lang);
+const t = useTranslations(lang);
+
+const all = await listProjects(lang, (p) => p.data.category === 'devops');
+const professional = all.filter((p) => p.data.context === 'professional');
+const lab = all.filter((p) => p.data.context === 'lab');
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${t('navProjects')} | ${bio.name}`}
+  description={t('featuredLead')}
+>
+  <PageHero
+    eyebrow={t('projectsEyebrow')}
+    title={t('projectsTitle')}
+    lead={t('projectsLead')}
+  />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow={t('workEyebrow')}
+        title={t('workTitle')}
+        lead={t('workLead')}
+      />
+      <ProjectList projects={professional} lang={lang} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader
+        eyebrow={t('labEyebrow')}
+        title={t('labTitle')}
+        lead={t('labLead')}
+      />
+      <ProjectList projects={lab} lang={lang} />
+    </div>
+  </section>
+</BaseLayout>

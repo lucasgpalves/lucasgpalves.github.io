@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import StackWall from '../components/StackWall.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { getBio } from '../data/bio';
+import { cvPdfPath, type Lang } from '../i18n/config';
+import { listProjects } from '../i18n/content';
+import { localizePath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bio = getBio(lang);
+const t = useTranslations(lang);
+
+const projects = (
+  await listProjects(
+    lang,
+    (p) =>
+      p.data.featured &&
+      p.data.category === 'devops' &&
+      p.data.context === 'professional',
+  )
+).slice(0, 4);
+---
+
+<BaseLayout lang={lang}>
+  <section class="hero">
+    <div class="container">
+      <p class="hero-kicker">{bio.label}</p>
+      <h1>{bio.name}</h1>
+      <p class="hero-lead">{bio.summary}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={localizePath(lang, 'projects')}>{t('ctaProjects')}</a>
+        <a class="btn btn-ghost" href={cvPdfPath(lang)} download>{t('ctaCv')}</a>
+        <a class="btn btn-ghost" href={localizePath(lang, 'about')}>{t('ctaAbout')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <SectionHeader
+        eyebrow={t('featuredEyebrow')}
+        title={t('featuredTitle')}
+        lead={t('featuredLead')}
+      >
+        <a slot="action" href={localizePath(lang, 'projects')}>{t('allProjects')}</a>
+      </SectionHeader>
+      <ProjectList projects={projects} lang={lang} />
+    </div>
+  </section>
+
+  <StackWall lang={lang} />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader eyebrow={t('nowEyebrow')} title={t('nowTitle')} />
+      <ul class="prose">
+        {bio.focus.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
