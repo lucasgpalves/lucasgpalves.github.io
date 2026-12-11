@@ -2,18 +2,24 @@ kind: pipeline
 type: docker
 name: github-pages
 
+kind: pipeline
+type: docker
+name: github-pages
 trigger:
   event:
     - push
     - pull_request
     - custom
-
+    - promote
 steps:
   - name: secrets
     image: zricethezav/gitleaks:v8.21.2
     commands:
       - gitleaks detect --source . --verbose --redact --exit-code 1
-
+    when:
+      event:
+        exclude:
+          - promote
   - name: publish-github
     image: alpine/git:2.45.2
     environment:
@@ -25,15 +31,14 @@ steps:
       - |
         set -eu
         test "${DRONE_BRANCH}" = "main"
-        test "${DRONE_BUILD_EVENT}" = "push"
         git config --global user.email "ci@homelab.local"
         git config --global user.name "drone-ci"
         git remote add github "https://x-access-token:$${GITHUB_TOKEN}@$${GITHUB_REMOTE}"
         git push github "HEAD:refs/heads/main"
     when:
-      branch:
-        - main
       event:
-        - push
+        - promote
+      target:
+        - github
       status:
         - success
