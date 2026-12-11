@@ -15,8 +15,16 @@
   margin-bottom: 1.5rem;
 }
 
+/*
+  Reading column always centered in the site container.
+  Without this, pages with no TOC (e.g. homelab) keep a full-width
+  container and left-align 68ch prose — looking shifted vs TOC pages.
+*/
 .essay-layout {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 68ch);
+  justify-content: center;
+  justify-items: stretch;
 }
 
 .essay-body {
@@ -120,18 +128,11 @@
     margin-bottom: 0.55rem;
   }
 
-  /*
-    Prosa + TOC as one unit, centered in the container.
-    justify-content: start left leftover width only on the right and made
-    the page feel heavier on the left; equal free space on both sides
-    restores visual balance without widening the gutter.
-  */
+  /* With TOC: same centered unit, second column for the sticky rail. */
   .essay-layout:has(> .toc) {
-    display: grid;
     grid-template-columns: minmax(0, 68ch) minmax(11rem, 13.5rem);
     grid-template-rows: auto 1fr;
     column-gap: clamp(1rem, 1.5vw, 1.5rem);
-    justify-content: center;
     align-items: start;
   }
 

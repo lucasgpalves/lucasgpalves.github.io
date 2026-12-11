@@ -46,8 +46,8 @@ const contextLabel = {
   alternatePath={alternatePath}
 >
   <article class="page-hero">
-    <div class="container prose">
-      <header class="essay-header">
+    <div class="container essay-layout">
+      <header class="essay-header prose">
         <p class="eyebrow">
           {contextLabel[project.data.context]} · {project.data.date}
         </p>
@@ -55,31 +55,33 @@ const contextLabel = {
         <p>{summary}</p>
         <ContentMeta labels={project.data.labels} />
       </header>
-      {
-        project.data.repo && (
-          <p class="content-spacer-sm">
-            <a href={project.data.repo} rel="noopener noreferrer" target="_blank">
-              {t('repoLink')}
-            </a>
-          </p>
-        )
-      }
-      {
-        project.data.image && (
-          <p class="content-spacer-md">
-            <img
-              src={project.data.image}
-              alt={project.data.imageAlt ?? ''}
-            />
-          </p>
-        )
-      }
-      <div class="content-spacer-lg">
-        <Content />
+      <div class="essay-body prose">
+        {
+          project.data.repo && (
+            <p class="content-spacer-sm">
+              <a href={project.data.repo} rel="noopener noreferrer" target="_blank">
+                {t('repoLink')}
+              </a>
+            </p>
+          )
+        }
+        {
+          project.data.image && (
+            <p class="content-spacer-md">
+              <img
+                src={project.data.image}
+                alt={project.data.imageAlt ?? ''}
+              />
+            </p>
+          )
+        }
+        <div class="content-spacer-lg">
+          <Content />
+        </div>
+        <p class="content-spacer-xl">
+          <a href={localizePath(lang, 'projects')}>{t('backProjects')}</a>
+        </p>
       </div>
-      <p class="content-spacer-xl">
-        <a href={localizePath(lang, 'projects')}>{t('backProjects')}</a>
-      </p>
     </div>
   </article>
 </BaseLayout>
