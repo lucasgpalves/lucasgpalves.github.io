@@ -1,0 +1,330 @@
+---
+import type { Lang } from '../../i18n/config';
+import { diagramLang, homelabArchitectureCopy } from './i18n';
+import DiagramStage from './DiagramStage.astro';
+import '../../styles/diagrams.css';
+
+interface Props {
+  lang?: Lang;
+  caption?: string;
+}
+
+const lang = diagramLang(Astro.props.lang);
+const copy = homelabArchitectureCopy[lang];
+const caption = Astro.props.caption ?? copy.caption;
+const descId = 'homelab-architecture-desc';
+const arrowId = "homelab-architecture-v2-arrow";
+const labels = String(lang).startsWith("pt") ? {
+  "network": "REDE DOCKER / homelab-net",
+  "shared": "Rede compartilhada de aplicações",
+  "lan": "Monitoramento entre hosts · direção a confirmar",
+  "database": "Banco de dados compartilhado · interfaces em redes distintas",
+  "group": "GRUPO LÓGICO",
+  "dev": "Ambientes de desenvolvimento",
+  "legend": "LEGENDA",
+  "note": "As redes dedicadas são independentes; a instância db participa de várias redes."
+} : {
+  "network": "DOCKER NETWORK / homelab-net",
+  "shared": "Shared application network",
+  "lan": "Cross-host monitoring · direction to confirm",
+  "database": "Shared database · interfaces on separate networks",
+  "group": "LOGICAL GROUP",
+  "dev": "Development environments",
+  "legend": "LEGEND",
+  "note": "Dedicated networks are independent; the db instance joins multiple networks."
+};
+---
+
+<figure class="topo topo--wide" aria-label={caption} aria-describedby={descId}>
+  <figcaption class="topo__caption">{caption}</figcaption>
+  <p class="topo__lede">{copy.subtitle}</p>
+  <p class="topo__sr" id={descId}>
+    {copy.description}
+  </p>
+  <DiagramStage lang={lang} label={caption}>
+    <svg class="topo__svg topo__svg--architecture hla-diagram" viewBox="0 80 1600 860" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <defs><marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hla-marker" d="M0 0 L10 5 L0 10 Z" /></marker></defs>
+      <rect x="0" y="80" width="1600" height="860" rx="0" class="hla-bg"/>
+      <rect x="32" y="96" width="1136" height="670" rx="12" class="hla-host"/>
+      <rect x="32" y="96" width="1136" height="62" rx="10" class="hla-header"/>
+      <text x="52" y="122" class="hla-hosttitle" text-anchor="start">homelab-1</text>
+      <text x="52" y="143" class="hla-hostsub" text-anchor="start">{copy.host1Role}</text>
+      <rect x="1280" y="96" width="288" height="670" rx="12" class="hla-host"/>
+      <rect x="1280" y="96" width="288" height="62" rx="10" class="hla-header"/>
+      <text x="1300" y="122" class="hla-hosttitle" text-anchor="start">homelab-2</text>
+      <text x="1300" y="143" class="hla-hostsub" text-anchor="start">{copy.host2Role}</text>
+      <rect x="56" y="177" width="184" height="62" rx="8" class="hla-system"/>
+      <text x="148.0" y="203" class="hla-name" text-anchor="middle">dnsmasq</text>
+      <text x="148.0" y="222" class="hla-small" text-anchor="middle">{copy.dnsService}</text>
+      <rect x="56" y="258" width="1088" height="215" rx="8" class="hla-zone"/>
+      <text x="72" y="282" class="hla-nettext" text-anchor="start">{labels.network}</text>
+      <text x="1128" y="282" class="hla-small" text-anchor="end">{labels.shared}</text>
+      <rect x="525" y="299" width="150" height="62" rx="8" class="hla-service"/>
+      <text x="600.0" y="325" class="hla-name" text-anchor="middle">nginx</text>
+      <text x="600.0" y="344" class="hla-small" text-anchor="middle">{copy.reverseProxy}</text>
+      <path d="M600 361 V378 H1060 M600 378 H295" class="hla-link"/>
+      <rect x="72" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="142.0" y="424" class="hla-name" text-anchor="middle">zabbix-agent2</text>
+      <text x="142.0" y="443" class="hla-small" text-anchor="middle">{copy.monitoring}</text>
+      <path d="M295 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="225" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="295.0" y="424" class="hla-name" text-anchor="middle">zabbix-web</text>
+      <text x="295.0" y="443" class="hla-small" text-anchor="middle">{copy.webUi}</text>
+      <path d="M448 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="378" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="448.0" y="424" class="hla-name" text-anchor="middle">semaphore</text>
+      <text x="448.0" y="443" class="hla-small" text-anchor="middle">{copy.automation}</text>
+      <path d="M601 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="531" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="601.0" y="424" class="hla-name" text-anchor="middle">vault</text>
+      <text x="601.0" y="443" class="hla-small" text-anchor="middle">{copy.secrets}</text>
+      <path d="M754 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="684" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="754.0" y="424" class="hla-name" text-anchor="middle">gitea</text>
+      <text x="754.0" y="443" class="hla-small" text-anchor="middle">{copy.git}</text>
+      <path d="M907 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="837" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="907.0" y="424" class="hla-name" text-anchor="middle">drone-server</text>
+      <text x="907.0" y="443" class="hla-small" text-anchor="middle">{copy.cicd}</text>
+      <path d="M1060 378 V398" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <rect x="990" y="398" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="1060.0" y="424" class="hla-name" text-anchor="middle">grafana</text>
+      <text x="1060.0" y="443" class="hla-small" text-anchor="middle">{copy.visualization}</text>
+      <text x="56" y="498" class="hla-section" text-anchor="start">{copy.dedicatedNets}</text>
+      <path d="M295 460 V516" class="hla-membership"/>
+      <rect x="225" y="516" width="140" height="30" rx="8" class="hla-net"/>
+      <text x="295.0" y="536" class="hla-nettext" text-anchor="middle">zabbix-net</text>
+      <path d="M448 460 V516" class="hla-membership"/>
+      <rect x="378" y="516" width="140" height="30" rx="8" class="hla-net"/>
+      <text x="448.0" y="536" class="hla-nettext" text-anchor="middle">semaphore-net</text>
+      <path d="M601 460 V516" class="hla-membership"/>
+      <rect x="531" y="516" width="140" height="30" rx="8" class="hla-net"/>
+      <text x="601.0" y="536" class="hla-nettext" text-anchor="middle">vault-net</text>
+      <path d="M754 460 V516" class="hla-membership"/>
+      <rect x="684" y="516" width="140" height="30" rx="8" class="hla-net"/>
+      <text x="754.0" y="536" class="hla-nettext" text-anchor="middle">gitea-net</text>
+      <path d="M907 460 V516" class="hla-membership"/>
+      <rect x="837" y="516" width="140" height="30" rx="8" class="hla-net"/>
+      <text x="907.0" y="536" class="hla-nettext" text-anchor="middle">drone-net</text>
+      <path d="M142 460 V531 H225" class="hla-membership"/>
+      <path d="M295 546 V574 H142 V650" class="hla-membership"/>
+      <path d="M295 574 V650" class="hla-membership"/>
+      <path d="M448 546 V650" class="hla-membership"/>
+      <path d="M601 546 V650" class="hla-membership"/>
+      <path d="M754 546 V650" class="hla-membership"/>
+      <path d="M907 546 V650" class="hla-membership"/>
+      <rect x="72" y="650" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="142.0" y="676" class="hla-name" text-anchor="middle">zabbix-server</text>
+      <text x="142.0" y="695" class="hla-small" text-anchor="middle">{copy.monitoring}</text>
+      <rect x="225" y="650" width="599" height="62" rx="8" class="hla-service"/>
+      <text x="524" y="676" class="hla-name" text-anchor="middle">db</text>
+      <text x="524" y="696" class="hla-small" text-anchor="middle">{labels.database}</text>
+      <rect x="837" y="650" width="140" height="62" rx="8" class="hla-service"/>
+      <text x="907.0" y="676" class="hla-name" text-anchor="middle">drone-runner</text>
+      <text x="907.0" y="695" class="hla-small" text-anchor="middle">{copy.jobRunner}</text>
+      <rect x="1300" y="177" width="248" height="62" rx="8" class="hla-service"/>
+      <text x="1424.0" y="203" class="hla-name" text-anchor="middle">zabbix-agent2</text>
+      <text x="1424.0" y="222" class="hla-small" text-anchor="middle">{copy.remoteMonitoring}</text>
+      <path d="M1300 208 H1218 V734 H142 V712" class="hla-uncertain"/>
+      <text x="1218" y="195" class="hla-small" text-anchor="middle">LAN</text>
+      <text x="1198" y="752" class="hla-small" text-anchor="end">{labels.lan}</text>
+      <rect x="1300" y="287" width="248" height="385" rx="8" class="hla-group"/>
+      <text x="1320" y="313" class="hla-section" text-anchor="start">{labels.group}</text>
+      <text x="1320" y="338" class="hla-name" text-anchor="start">Devcontainers</text>
+      <text x="1320" y="359" class="hla-small" text-anchor="start">{labels.dev}</text>
+      <rect x="1316" y="382" width="216" height="62" rx="8" class="hla-service"/>
+      <text x="1424.0" y="408" class="hla-name" text-anchor="middle">{copy.scripts}</text>
+      <text x="1424.0" y="427" class="hla-small" text-anchor="middle">{copy.scriptsDesc}</text>
+      <rect x="1316" y="472" width="216" height="62" rx="8" class="hla-service"/>
+      <text x="1424.0" y="498" class="hla-name" text-anchor="middle">{copy.projects}</text>
+      <text x="1424.0" y="517" class="hla-small" text-anchor="middle">{copy.projectsDesc}</text>
+      <rect x="1316" y="562" width="216" height="62" rx="8" class="hla-service"/>
+      <text x="1424.0" y="588" class="hla-name" text-anchor="middle">{copy.labs}</text>
+      <text x="1424.0" y="607" class="hla-small" text-anchor="middle">{copy.labsDesc}</text>
+      <text x="1424" y="699" class="hla-small" text-anchor="middle">{copy.perProjectNote}</text>
+      <rect x="32" y="788" width="1536" height="112" rx="8" class="hla-legend"/>
+      <text x="52" y="814" class="hla-section" text-anchor="start">{labels.legend}</text>
+      <rect x="52" y="830" width="34" height="24" rx="4" class="hla-header"/>
+      <text x="96" y="847" class="hla-label" text-anchor="start">{copy.legendHost}</text>
+      <rect x="252" y="830" width="34" height="24" rx="4" class="hla-net"/>
+      <text x="296" y="847" class="hla-label" text-anchor="start">{copy.legendNet}</text>
+      <rect x="465" y="830" width="34" height="24" rx="4" class="hla-service"/>
+      <text x="509" y="847" class="hla-label" text-anchor="start">{copy.legendService}</text>
+      <rect x="742" y="830" width="34" height="24" rx="4" class="hla-group"/>
+      <text x="786" y="847" class="hla-label" text-anchor="start">{copy.legendGroup}</text>
+      <path d="M1000 842 H1040" class="hla-link" marker-end={`url(#${arrowId})`}/>
+      <text x="1050" y="847" class="hla-label" text-anchor="start">{copy.legendHttp}</text>
+      <path d="M1190 842 H1230" class="hla-membership"/>
+      <text x="1240" y="847" class="hla-label" text-anchor="start">{copy.legendLink}</text>
+      <path d="M52 875 H86" class="hla-uncertain"/>
+      <text x="96" y="880" class="hla-note" text-anchor="start">{copy.legendPending}</text>
+      <text x="460" y="880" class="hla-note" text-anchor="start">{labels.note}</text>
+    </svg>
+  </DiagramStage>
+</figure>
+
+<style>
+.hla-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 1000px;
+}
+
+.hla-diagram text {
+  font-family: var(--font-body), sans-serif;
+  fill: var(--ink);
+}
+
+.hla-bg {
+  fill: var(--bg-1);
+}
+
+.hla-host {
+  fill: var(--surface-solid);
+  stroke: color-mix(in srgb, var(--ink-muted) 45%, var(--line));
+  stroke-width: 1.5;
+}
+
+.hla-header {
+  fill: var(--accent-strong);
+  stroke: none;
+}
+
+.hla-diagram text.hla-hosttitle {
+  fill: var(--btn-primary-fg);
+  font-family: var(--font-display), sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hla-diagram text.hla-hostsub {
+  fill: color-mix(in srgb, var(--btn-primary-fg) 82%, transparent);
+  font-size: 13px;
+}
+
+.hla-title {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.hla-diagram text.hla-subtitle {
+  font-size: 15px;
+  fill: var(--ink-muted);
+}
+
+.hla-zone {
+  fill: color-mix(in srgb, #15803d 11%, var(--surface-solid));
+  stroke: color-mix(in srgb, #15803d 38%, var(--line));
+  stroke-width: 1.5;
+}
+
+.hla-group {
+  fill: color-mix(in srgb, var(--accent) 6%, var(--surface-solid));
+  stroke: color-mix(in srgb, var(--accent) 42%, var(--line));
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.hla-service,
+.hla-system {
+  fill: var(--surface-solid);
+  stroke: color-mix(in srgb, var(--ink-muted) 40%, var(--line));
+  stroke-width: 1.3;
+}
+
+.hla-system {
+  fill: color-mix(in srgb, var(--bg-1) 55%, var(--surface-solid));
+}
+
+.hla-net {
+  fill: color-mix(in srgb, #15803d 14%, var(--surface-solid));
+  stroke: color-mix(in srgb, #15803d 40%, var(--line));
+  stroke-width: 1.2;
+}
+
+.hla-diagram text.hla-nettext {
+  font-size: 13px;
+  font-weight: 600;
+  fill: color-mix(in srgb, #15803d 72%, var(--accent-strong));
+}
+
+.hla-diagram text.hla-name {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.hla-diagram text.hla-small {
+  font-size: 12px;
+  fill: var(--ink-muted);
+}
+
+.hla-diagram text.hla-label {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.hla-diagram text.hla-section {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+  letter-spacing: 1px;
+}
+
+.hla-link,
+.hla-membership,
+.hla-uncertain {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-muted) 70%, var(--line));
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.hla-membership {
+  stroke: color-mix(in srgb, #15803d 70%, var(--ink-muted));
+  stroke-width: 1.5;
+}
+
+.hla-uncertain {
+  stroke-dasharray: 6 5;
+}
+
+.hla-marker {
+  fill: color-mix(in srgb, var(--ink-muted) 70%, var(--line));
+}
+
+.hla-legend {
+  fill: var(--surface-solid);
+  stroke: var(--line);
+}
+
+.hla-diagram text.hla-note {
+  font-size: 13px;
+  fill: var(--ink-muted);
+}
+
+:global(html[data-theme='dark']) .hla-zone {
+  fill: color-mix(in srgb, #86efac 12%, var(--surface-solid));
+  stroke: color-mix(in srgb, #86efac 32%, var(--line));
+}
+
+:global(html[data-theme='dark']) .hla-net {
+  fill: color-mix(in srgb, #86efac 14%, var(--surface-solid));
+  stroke: color-mix(in srgb, #86efac 35%, var(--line));
+}
+
+:global(html[data-theme='dark']) .hla-diagram text.hla-nettext {
+  fill: color-mix(in srgb, #86efac 55%, var(--accent-strong));
+}
+
+:global(html[data-theme='dark']) .hla-membership {
+  stroke: color-mix(in srgb, #86efac 55%, var(--ink-muted));
+}
+
+:global(html[data-theme='dark']) .hla-group {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--surface-solid));
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+</style>

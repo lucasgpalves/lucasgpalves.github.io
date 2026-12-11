@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../../i18n/config';
 import { diagramLang, nginxCopy } from './i18n';
+import DiagramStage from './DiagramStage.astro';
 import '../../styles/diagrams.css';
 
 interface Props {
@@ -19,6 +20,7 @@ const descId = 'nginx-http-scenario-desc';
   <p class="topo__sr" id={descId}>
     {copy.description}
   </p>
+  <DiagramStage lang={lang} label={caption}>
   <div class="topo__board">
     <section class="topo__panel" aria-label={copy.flow}>
       <svg class="topo__svg" viewBox="0 0 520 320" role="img" aria-hidden="true">
@@ -67,4 +69,5 @@ const descId = 'nginx-http-scenario-desc';
       </svg>
     </section>
   </div>
+  </DiagramStage>
 </figure>

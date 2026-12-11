@@ -1,0 +1,75 @@
+---
+title: Homelab
+date: 2026-12-11
+labels:
+  - DevOps
+  - Estudos
+  - Linux
+  - Docker
+published: true
+---
+
+import HomelabArchitecture from '../../../components/diagrams/HomelabArchitecture.astro'
+
+<HomelabArchitecture lang="pt" />
+
+## Esboço
+
+Dois hosts físicos com papéis distintos: **homelab-1** concentra a infraestrutura compartilhada; **homelab-2** fica para desenvolvimento, scripts e laboratórios.
+
+### Visão geral
+
+- Separação entre “sempre ligado / serviços” e “estação de experimentação”
+- Docker como unidade de isolamento (redes compartilhadas + redes dedicadas)
+- Proxy reverso e DNS como porta de entrada da LAN
+
+### DNS e entrada (homelab-1)
+
+- **dnsmasq** — resolução local dos nomes dos serviços
+- **nginx** — proxy reverso na `homelab-net`
+- Fluxo HTTP do nginx para as UIs e APIs expostas
+
+### Rede compartilhada (`homelab-net`)
+
+Serviços que precisam ser alcançáveis pelo proxy (e entre si, quando fizer sentido):
+
+- `zabbix-agent2` — agente no próprio host de infra
+- `zabbix-web` — interface do monitoramento
+- `semaphore` — automação
+- `vault` — segredos
+- `gitea` — Git privado
+- `drone-server` — CI/CD
+- `grafana` — visualização
+
+### Redes dedicadas
+
+Isolamento por domínio, com backends fora da rede “pública” do proxy:
+
+- `zabbix-net` → `zabbix-server`
+- `semaphore-net`, `vault-net`, `gitea-net` → (e o **db** compartilhado nestas redes)
+- `drone-net` → `drone-runner`
+
+Ponto de atenção: o **db** participa de várias redes dedicadas; vale documentar o que cada serviço acessa e o que fica só no backend.
+
+### Monitoramento entre hosts
+
+- `zabbix-agent2` no **homelab-2**
+- Ligação pela LAN até o `zabbix-server` no **homelab-1**
+- Status no diagrama: comunicação **a validar** (direção / porta / modo ativo×passivo)
+
+### Ambiente de desenvolvimento (homelab-2)
+
+Grupo lógico **Devcontainers** (redes por projeto ainda sem detalhe no desenho):
+
+- **Scripts** — shell, Ansible e automação
+- **Projetos** — desenvolvimento de software
+- **Laboratórios** — testes e experimentação
+
+### O que ainda falta fechar no texto
+
+- Motivação: por que dois hosts em vez de um só
+- Como sobe o stack (compose / pastas / convenções do [repositório](https://github.com/lucasgpalves/homelab))
+- Critérios de “o que entra na `homelab-net`” vs “só rede dedicada”
+- TLS, nomes DNS e exposição só na LAN
+- Backup, updates e o que ainda é provisório
+- Ligar este mapa aos escritos de [publicação de projetos](/writing/project-publication/) e [manutenção de proxy](/writing/nginx-maintenance/)

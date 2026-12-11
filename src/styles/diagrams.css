@@ -689,6 +689,170 @@ html[data-theme='dark'] .topo__banner text {
   color: var(--accent-strong);
 }
 
+.topo__lede {
+  margin: -0.35rem 0 0.85rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.topo__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-solid);
+  padding: 0.75rem;
+}
+
+.topo__svg--architecture {
+  min-width: 52rem;
+  /* Reference roles → site tokens: host=accent, docker net=ok green, group=accent dashed */
+  --topo-net-fill: color-mix(in srgb, #15803d 11%, var(--surface-solid));
+  --topo-net-stroke: color-mix(in srgb, #15803d 38%, var(--line));
+  --topo-net-label: color-mix(in srgb, #15803d 72%, var(--accent-strong));
+  --topo-wire-net: color-mix(in srgb, #15803d 70%, var(--ink-muted));
+}
+
+html[data-theme='dark'] .topo__svg--architecture {
+  --topo-net-fill: color-mix(in srgb, #86efac 12%, var(--surface-solid));
+  --topo-net-stroke: color-mix(in srgb, #86efac 32%, var(--line));
+  --topo-net-label: color-mix(in srgb, #86efac 55%, var(--accent-strong));
+  --topo-wire-net: color-mix(in srgb, #86efac 55%, var(--ink-muted));
+}
+
+.topo__svg--architecture .topo__box text {
+  font-size: 12px;
+}
+
+.topo__svg--architecture .topo__sub {
+  font-size: 10px !important;
+}
+
+.topo__svg--architecture .topo__box--accent rect {
+  fill: color-mix(in srgb, var(--accent) 8%, var(--surface-solid));
+  stroke: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.topo__svg--architecture .topo__group > rect {
+  fill: color-mix(in srgb, var(--accent) 4%, var(--surface-solid));
+  stroke: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+.topo__svg--architecture .topo__group-label {
+  fill: var(--accent-strong);
+}
+
+.topo__host > rect:first-child {
+  fill: color-mix(in srgb, var(--bg-1) 55%, var(--surface-solid));
+  stroke: var(--line);
+  stroke-width: 1.25;
+}
+
+.topo__host-bar {
+  fill: var(--accent-strong);
+  stroke: none;
+}
+
+.topo__host-title {
+  fill: var(--btn-primary-fg);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.topo__host-role {
+  fill: color-mix(in srgb, var(--btn-primary-fg) 82%, transparent);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.topo__host-role--sub {
+  font-size: 11px;
+  fill: color-mix(in srgb, var(--btn-primary-fg) 75%, transparent);
+}
+
+.topo__net > rect {
+  fill: var(--topo-net-fill, color-mix(in srgb, var(--accent) 7%, var(--surface-solid)));
+  stroke: var(--topo-net-stroke, color-mix(in srgb, var(--accent) 28%, var(--line)));
+  stroke-width: 1.25;
+}
+
+.topo__net-label,
+.topo__section-label {
+  fill: var(--topo-net-label, var(--accent-strong));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topo__net--chip > rect {
+  fill: var(--topo-net-fill, color-mix(in srgb, var(--accent) 10%, var(--surface-solid)));
+  stroke: var(--topo-net-stroke, color-mix(in srgb, var(--accent) 35%, var(--line)));
+}
+
+.topo__net-chip-label {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+}
+
+.topo__wire--http {
+  stroke: color-mix(in srgb, var(--ink-muted) 55%, var(--line));
+  stroke-width: 1.5;
+}
+
+.topo__wire--net {
+  stroke: var(--topo-wire-net, color-mix(in srgb, var(--accent) 55%, #15803d));
+  stroke-width: 1.75;
+}
+
+.topo__wire--pending {
+  stroke: color-mix(in srgb, var(--ink-muted) 65%, var(--line));
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.topo__marker {
+  fill: color-mix(in srgb, var(--ink-muted) 70%, var(--line));
+}
+
+.topo__footnote {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.topo__footnote--lan {
+  text-anchor: end;
+}
+
+.topo__footnote--db {
+  font-size: 10.5px;
+}
+
+.topo__lane-label {
+  fill: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-anchor: end;
+  text-transform: uppercase;
+}
+
+.topo__legend-text {
+  fill: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
 @media (min-width: 720px) {
   .topo__board--split {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -708,5 +872,168 @@ html[data-theme='dark'] .topo__banner text {
   .topo__goal {
     animation: rise 0.55s ease both;
     animation-delay: 0.16s;
+  }
+}
+
+/* ── Diagram expand / lightbox ─────────────────────────────── */
+
+.diagram-stage {
+  position: relative;
+}
+
+.diagram-stage__shell {
+  position: relative;
+}
+
+.diagram-stage__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  color: var(--ink-muted);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background var(--motion-fast),
+    opacity var(--motion-fast);
+}
+
+.diagram-stage__btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.diagram-stage__btn--corner {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  min-height: 2.35rem;
+  min-width: 2.35rem;
+  justify-content: center;
+  padding: 0.45rem 0.7rem;
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(12, 21, 36, 0.12);
+}
+
+html[data-theme='dark'] .diagram-stage__btn--corner {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.diagram-stage__btn-label {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .diagram-stage__btn-label {
+    display: inline;
+  }
+}
+
+.diagram-stage__icon {
+  flex-shrink: 0;
+}
+
+.diagram-lightbox {
+  width: fit-content;
+  max-width: min(96vw, 92rem);
+  height: fit-content;
+  max-height: 92vh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-solid);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(12, 21, 36, 0.28);
+  overflow: hidden;
+}
+
+html[data-theme='dark'] .diagram-lightbox {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.diagram-lightbox::backdrop {
+  background: color-mix(in srgb, var(--bg-0) 55%, rgba(0, 0, 0, 0.55));
+  backdrop-filter: blur(4px);
+}
+
+.diagram-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--header-bg);
+}
+
+.diagram-lightbox__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.diagram-lightbox__body {
+  box-sizing: border-box;
+  /* Padding is the real gutter — do not clip here. */
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  padding: 1rem;
+  background: var(--bg-1);
+}
+
+/*
+  Fitted slot for the scaled diagram. Transform paint is clipped to this box
+  so it cannot spill into the body padding (bottom-right flush bug).
+*/
+.diagram-lightbox__viewport {
+  box-sizing: border-box;
+  overflow: hidden;
+  width: max-content;
+  height: max-content;
+  max-width: 100%;
+}
+
+/* Natural size in the lightbox — JS scales the root via transform. */
+.diagram-lightbox__viewport svg,
+.diagram-lightbox__viewport .hla-diagram,
+.diagram-lightbox__viewport .topo__svg,
+.diagram-lightbox__viewport .topo__svg--architecture {
+  display: block;
+  min-width: 0 !important;
+  max-width: none;
+  width: auto;
+  height: auto;
+}
+
+.diagram-lightbox__viewport .topo__board,
+.diagram-lightbox__viewport .flow-diagram__board {
+  width: max-content;
+  max-width: none;
+}
+
+.diagram-lightbox__viewport .topo__panel {
+  animation: none;
+}
+
+html.diagram-lightbox-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-lightbox::backdrop {
+    backdrop-filter: none;
   }
 }

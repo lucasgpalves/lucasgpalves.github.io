@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../../i18n/config';
 import DiagramFrame from './DiagramFrame.astro';
+import DiagramStage from './DiagramStage.astro';
 
 interface Props {
   lang?: Lang;
@@ -67,6 +68,7 @@ const resolvedNoteText = noteText ?? copy.noteText;
   noteLabel={resolvedNoteLabel}
   noteText={resolvedNoteText}
 >
+  <DiagramStage lang={lang} label={resolvedCaption}>
   <div class="flow-diagram__board">
     <section class="flow-zone flow-zone--dev" aria-label={copy.development}>
       <header class="flow-zone__head">
@@ -142,4 +144,5 @@ const resolvedNoteText = noteText ?? copy.noteText;
       </div>
     </section>
   </div>
+  </DiagramStage>
 </DiagramFrame>

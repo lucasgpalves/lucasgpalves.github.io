@@ -1,0 +1,217 @@
+---
+import Expand from '@lucide/astro/icons/expand';
+import Minimize2 from '@lucide/astro/icons/minimize-2';
+import type { Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  /** Accessible name for the diagram being expanded. */
+  label?: string;
+}
+
+const { lang, label } = Astro.props;
+const t = useTranslations(lang);
+const expandLabel = t('diagramExpand');
+const closeLabel = t('diagramExpandClose');
+const stageLabel = label ?? expandLabel;
+---
+
+<div class="diagram-stage" data-diagram-stage>
+  <div class="diagram-stage__shell">
+    <button
+      type="button"
+      class="diagram-stage__btn diagram-stage__btn--corner"
+      data-diagram-expand
+      aria-expanded="false"
+      aria-label={`${expandLabel}: ${stageLabel}`}
+      title={expandLabel}
+    >
+      <Expand class="diagram-stage__icon" size={16} stroke-width={1.8} aria-hidden="true" />
+      <span class="diagram-stage__btn-label">{expandLabel}</span>
+    </button>
+
+    <div class="diagram-stage__frame topo__scroll" data-diagram-frame>
+      <slot />
+    </div>
+  </div>
+
+  <dialog
+    class="diagram-lightbox"
+    data-diagram-lightbox
+    aria-label={`${expandLabel}: ${stageLabel}`}
+  >
+    <div class="diagram-lightbox__bar">
+      <p class="diagram-lightbox__title">{stageLabel}</p>
+      <button
+        type="button"
+        class="diagram-stage__btn"
+        data-diagram-collapse
+        aria-label={closeLabel}
+        title={closeLabel}
+      >
+        <Minimize2 class="diagram-stage__icon" size={16} stroke-width={1.8} aria-hidden="true" />
+        <span>{closeLabel}</span>
+      </button>
+    </div>
+    <div class="diagram-lightbox__body" data-diagram-lightbox-body>
+      <!--
+        Viewport isolates transform overflow from body padding.
+        Scaled paint is clipped here; the body gutter stays empty on all sides.
+      -->
+      <div class="diagram-lightbox__viewport" data-diagram-lightbox-viewport></div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  function initDiagramStage(root: HTMLElement) {
+    const expandBtn = root.querySelector<HTMLButtonElement>('[data-diagram-expand]');
+    const collapseBtn = root.querySelector<HTMLButtonElement>('[data-diagram-collapse]');
+    const frame = root.querySelector<HTMLElement>('[data-diagram-frame]');
+    const lightbox = root.querySelector<HTMLDialogElement>('[data-diagram-lightbox]');
+    const lightboxBody = root.querySelector<HTMLElement>('[data-diagram-lightbox-body]');
+    const viewport = root.querySelector<HTMLElement>('[data-diagram-lightbox-viewport]');
+    if (!expandBtn || !collapseBtn || !frame || !lightbox || !lightboxBody || !viewport) return;
+
+    const moveChildren = (from: HTMLElement, to: HTMLElement) => {
+      while (from.firstChild) to.appendChild(from.firstChild);
+    };
+
+    const contentRoot = () =>
+      viewport.querySelector<HTMLElement>(
+        '.topo__board, .flow-diagram__board, svg, :scope > *',
+      );
+
+    const clearFitStyles = () => {
+      const content = contentRoot();
+      if (content) {
+        content.style.removeProperty('transform');
+        content.style.removeProperty('transform-origin');
+        content.style.removeProperty('width');
+        content.style.removeProperty('height');
+        content.style.removeProperty('max-width');
+        content.style.removeProperty('max-height');
+      }
+      viewport.style.removeProperty('width');
+      viewport.style.removeProperty('height');
+      viewport.querySelectorAll<HTMLElement>('svg').forEach((svg) => {
+        svg.style.removeProperty('width');
+        svg.style.removeProperty('height');
+        svg.style.removeProperty('max-width');
+      });
+    };
+
+    /**
+     * Measure natural size, scale to fit the viewport slot, and keep body
+     * padding as a real gutter (transform paint never leaves the viewport).
+     */
+    const fitToViewport = () => {
+      clearFitStyles();
+      const content = contentRoot();
+      if (!content) return;
+
+      // Pin SVG CSS size to viewBox for stable intrinsic measurement.
+      viewport.querySelectorAll<SVGSVGElement>('svg[viewBox]').forEach((svg) => {
+        const vb = svg.viewBox.baseVal;
+        if (!vb || !(vb.width > 0) || !(vb.height > 0)) return;
+        svg.style.width = `${vb.width}px`;
+        svg.style.height = `${vb.height}px`;
+      });
+
+      void content.offsetWidth;
+
+      // SVG can report offsetWidth/offsetHeight as undefined in some engines;
+      // Math.max(undefined, …) → NaN and the fit silently no-ops.
+      const naturalW = Math.max(
+        content.scrollWidth || 0,
+        content.offsetWidth || 0,
+        Number.parseFloat(getComputedStyle(content).width) || 0,
+        1,
+      );
+      const naturalH = Math.max(
+        content.scrollHeight || 0,
+        content.offsetHeight || 0,
+        Number.parseFloat(getComputedStyle(content).height) || 0,
+        1,
+      );
+
+      const bodyStyles = getComputedStyle(lightboxBody);
+      const padL = parseFloat(bodyStyles.paddingLeft) || 0;
+      const padR = parseFloat(bodyStyles.paddingRight) || 0;
+      const padT = parseFloat(bodyStyles.paddingTop) || 0;
+      const padB = parseFloat(bodyStyles.paddingBottom) || 0;
+      const barH =
+        lightbox.querySelector<HTMLElement>('.diagram-lightbox__bar')
+          ?.offsetHeight ?? 56;
+      const dialogBorder =
+        (parseFloat(getComputedStyle(lightbox).borderTopWidth) || 0) +
+        (parseFloat(getComputedStyle(lightbox).borderBottomWidth) || 0);
+
+      const maxDialogW = Math.min(window.innerWidth * 0.96, 92 * 16);
+      const maxDialogH = window.innerHeight * 0.92;
+      const maxW = Math.max(maxDialogW - padL - padR, 1);
+      const maxH = Math.max(maxDialogH - barH - padT - padB - dialogBorder, 1);
+
+      const scale = Math.min(maxW / naturalW, maxH / naturalH);
+      const fittedW = Math.floor(naturalW * scale);
+      const fittedH = Math.floor(naturalH * scale);
+
+      content.style.transformOrigin = 'top left';
+      content.style.transform = `scale(${scale})`;
+
+      // Viewport is the only box that may clip scaled paint.
+      viewport.style.width = `${fittedW}px`;
+      viewport.style.height = `${fittedH}px`;
+    };
+
+    const open = () => {
+      moveChildren(frame, viewport);
+      expandBtn.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('diagram-lightbox-open');
+      if (typeof lightbox.showModal === 'function') {
+        lightbox.showModal();
+      } else {
+        lightbox.setAttribute('open', '');
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fitToViewport();
+          collapseBtn.focus();
+        });
+      });
+    };
+
+    const close = () => {
+      if (!lightbox.open && !lightbox.hasAttribute('open')) return;
+      clearFitStyles();
+      moveChildren(viewport, frame);
+      expandBtn.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('diagram-lightbox-open');
+      if (typeof lightbox.close === 'function') {
+        lightbox.close();
+      } else {
+        lightbox.removeAttribute('open');
+      }
+      expandBtn.focus();
+    };
+
+    expandBtn.addEventListener('click', open);
+    collapseBtn.addEventListener('click', close);
+
+    lightbox.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      close();
+    });
+
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) close();
+    });
+
+    window.addEventListener('resize', () => {
+      if (lightbox.open || lightbox.hasAttribute('open')) fitToViewport();
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-diagram-stage]').forEach(initDiagramStage);
+</script>
