@@ -1,8 +1,9 @@
 ---
 title: Monitoramento de aplicações web
-date: 2026-12-08
+date: 2026-12-11
 labels:
   - Zabbix
+  - Ansible
   - Estudos
   - Homelab
 published: true
