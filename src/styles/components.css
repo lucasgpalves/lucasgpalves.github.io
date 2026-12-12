@@ -360,11 +360,70 @@ a.language-name:hover {
   margin-top: 2.5rem;
 }
 
+.not-found-mascot-section {
+  padding-top: 0.5rem;
+}
+
+.not-found-mascot-kicker {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.not-found-mascot {
+  margin: 0;
+  max-width: 20rem;
+}
+
+.not-found-mascot__frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.not-found-mascot__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-med);
+}
+
+.not-found-mascot.is-ready .not-found-mascot__img,
+.not-found-mascot__img[data-noscript] {
+  opacity: 1;
+}
+
+@media (scripting: none) {
+  .not-found-mascot__img {
+    opacity: 1;
+  }
+}
+
+.not-found-mascot__caption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn:hover,
   .project-item:hover,
   .settings-toggle:hover,
   .nav-menu-toggle:hover {
     transform: none;
+  }
+
+  .not-found-mascot__img {
+    transition: none;
   }
 }
