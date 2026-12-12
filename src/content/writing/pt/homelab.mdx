@@ -6,7 +6,7 @@ labels:
   - Estudos
   - Linux
   - Docker
-published: true
+published: false
 ---
 
 import HomelabArchitecture from '../../../components/diagrams/HomelabArchitecture.astro'
@@ -49,8 +49,6 @@ Isolamento por domínio, com backends fora da rede “pública” do proxy:
 - `semaphore-net`, `vault-net`, `gitea-net` → (e o **db** compartilhado nestas redes)
 - `drone-net` → `drone-runner`
 
-Ponto de atenção: o **db** participa de várias redes dedicadas; vale documentar o que cada serviço acessa e o que fica só no backend.
-
 ### Monitoramento entre hosts
 
 - `zabbix-agent2` no **homelab-2**
@@ -64,6 +62,12 @@ Grupo lógico **Devcontainers** (redes por projeto ainda sem detalhe no desenho)
 - **Scripts** — shell, Ansible e automação
 - **Projetos** — desenvolvimento de software
 - **Laboratórios** — testes e experimentação
+
+## Pontos de melhoria
+
+- [ ] O "db" participa de várias redes para isolar a comunicação entre cada aplicação lateralmente, um ponto de melhoria previsto é a criação de redes \<service\>-db-net.
+- [ ] Aumento de memória RAM nos dois dispositivos
+- [ ] Aprimorar infraestrutura para cluster Proxmox e uso de Kubernetes (1 control-plane/etcd e 3 workers)
 
 ### O que ainda falta fechar no texto
 
