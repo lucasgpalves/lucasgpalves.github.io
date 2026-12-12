@@ -1,4 +1,14 @@
 ---
+/**
+ * DiagramStage — expand/lightbox shell for diagrams.
+ *
+ * Contract (required):
+ * - Slot content must expose exactly one `[data-diagram-root]` — the element
+ *   that is measured and scaled to fit the lightbox viewport.
+ * - Root may be a board (HTML) or an SVG. Do not rely on class-name discovery.
+ * - Gutter comes from `--diagram-lightbox-pad`. Max size comes from the
+ *   lightbox `max-width` / `max-height` CSS (read at fit time).
+ */
 import Expand from '@lucide/astro/icons/expand';
 import Minimize2 from '@lucide/astro/icons/minimize-2';
 import type { Lang } from '../../i18n/config';
@@ -55,10 +65,6 @@ const stageLabel = label ?? expandLabel;
       </button>
     </div>
     <div class="diagram-lightbox__body" data-diagram-lightbox-body>
-      <!--
-        Viewport isolates transform overflow from body padding.
-        Scaled paint is clipped here; the body gutter stays empty on all sides.
-      -->
       <div class="diagram-lightbox__viewport" data-diagram-lightbox-viewport></div>
     </div>
   </dialog>
@@ -78,63 +84,75 @@ const stageLabel = label ?? expandLabel;
       while (from.firstChild) to.appendChild(from.firstChild);
     };
 
-    const contentRoot = () =>
-      viewport.querySelector<HTMLElement>(
-        '.topo__board, .flow-diagram__board, svg, :scope > *',
-      );
+    /** Fit target — contract: one `[data-diagram-root]` in the stage slot. */
+    const contentRoot = (scope: ParentNode = viewport) =>
+      scope.querySelector<HTMLElement>('[data-diagram-root]');
+
+    /** Pin SVG CSS size to viewBox so intrinsic measure is stable. */
+    const pinSvgIntrinsics = (scope: ParentNode) => {
+      scope.querySelectorAll<SVGSVGElement>('svg[viewBox]').forEach((svg) => {
+        const vb = svg.viewBox.baseVal;
+        if (!vb || !(vb.width > 0) || !(vb.height > 0)) return;
+        svg.style.width = `${vb.width}px`;
+        svg.style.height = `${vb.height}px`;
+      });
+    };
+
+    /** Natural size of the diagram root (SVG via viewBox, else layout box). */
+    const measureNaturalSize = (el: HTMLElement) => {
+      if (el instanceof SVGSVGElement) {
+        const vb = el.viewBox.baseVal;
+        if (vb && vb.width > 0 && vb.height > 0) {
+          return { w: vb.width, h: vb.height };
+        }
+      }
+      // Untransformed layout box — prefer the larger of scroll/client/rect so
+      // grid boards (split panels) are not under-measured.
+      const rect = el.getBoundingClientRect();
+      const w = Math.max(el.scrollWidth || 0, el.clientWidth || 0, rect.width || 0, 1);
+      const h = Math.max(el.scrollHeight || 0, el.clientHeight || 0, rect.height || 0, 1);
+      return { w, h };
+    };
 
     const clearFitStyles = () => {
       const content = contentRoot();
       if (content) {
         content.style.removeProperty('transform');
         content.style.removeProperty('transform-origin');
-        content.style.removeProperty('width');
-        content.style.removeProperty('height');
-        content.style.removeProperty('max-width');
-        content.style.removeProperty('max-height');
+        content.style.removeProperty('margin-top');
+        content.style.removeProperty('margin-left');
       }
       viewport.style.removeProperty('width');
       viewport.style.removeProperty('height');
+      lightboxBody.style.removeProperty('width');
+      lightboxBody.style.removeProperty('height');
       viewport.querySelectorAll<HTMLElement>('svg').forEach((svg) => {
         svg.style.removeProperty('width');
         svg.style.removeProperty('height');
-        svg.style.removeProperty('max-width');
       });
     };
 
     /**
-     * Measure natural size, scale to fit the viewport slot, and keep body
-     * padding as a real gutter (transform paint never leaves the viewport).
+     * Scale `[data-diagram-root]` into the viewport slot. Body padding stays a
+     * real gutter because transform paint is clipped by the viewport only.
      */
     const fitToViewport = () => {
       clearFitStyles();
       const content = contentRoot();
-      if (!content) return;
+      if (!content) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            '[DiagramStage] Missing [data-diagram-root] inside the stage slot.',
+            root,
+          );
+        }
+        return;
+      }
 
-      // Pin SVG CSS size to viewBox for stable intrinsic measurement.
-      viewport.querySelectorAll<SVGSVGElement>('svg[viewBox]').forEach((svg) => {
-        const vb = svg.viewBox.baseVal;
-        if (!vb || !(vb.width > 0) || !(vb.height > 0)) return;
-        svg.style.width = `${vb.width}px`;
-        svg.style.height = `${vb.height}px`;
-      });
-
+      pinSvgIntrinsics(viewport);
       void content.offsetWidth;
 
-      // SVG can report offsetWidth/offsetHeight as undefined in some engines;
-      // Math.max(undefined, …) → NaN and the fit silently no-ops.
-      const naturalW = Math.max(
-        content.scrollWidth || 0,
-        content.offsetWidth || 0,
-        Number.parseFloat(getComputedStyle(content).width) || 0,
-        1,
-      );
-      const naturalH = Math.max(
-        content.scrollHeight || 0,
-        content.offsetHeight || 0,
-        Number.parseFloat(getComputedStyle(content).height) || 0,
-        1,
-      );
+      const { w: naturalW, h: naturalH } = measureNaturalSize(content);
 
       const bodyStyles = getComputedStyle(lightboxBody);
       const padL = parseFloat(bodyStyles.paddingLeft) || 0;
@@ -144,25 +162,50 @@ const stageLabel = label ?? expandLabel;
       const barH =
         lightbox.querySelector<HTMLElement>('.diagram-lightbox__bar')
           ?.offsetHeight ?? 56;
-      const dialogBorder =
-        (parseFloat(getComputedStyle(lightbox).borderTopWidth) || 0) +
-        (parseFloat(getComputedStyle(lightbox).borderBottomWidth) || 0);
+      const dialogStyles = getComputedStyle(lightbox);
+      const dialogBorderX =
+        (parseFloat(dialogStyles.borderLeftWidth) || 0) +
+        (parseFloat(dialogStyles.borderRightWidth) || 0);
+      const dialogBorderY =
+        (parseFloat(dialogStyles.borderTopWidth) || 0) +
+        (parseFloat(dialogStyles.borderBottomWidth) || 0);
 
-      const maxDialogW = Math.min(window.innerWidth * 0.96, 92 * 16);
-      const maxDialogH = window.innerHeight * 0.92;
-      const maxW = Math.max(maxDialogW - padL - padR, 1);
-      const maxH = Math.max(maxDialogH - barH - padT - padB - dialogBorder, 1);
+      // Resolved CSS max-* is the outer border-box — subtract chrome + gutter.
+      const maxDialogW =
+        parseFloat(dialogStyles.maxWidth) || window.innerWidth * 0.96;
+      const maxDialogH =
+        parseFloat(dialogStyles.maxHeight) || window.innerHeight * 0.92;
+      const maxW = Math.max(maxDialogW - dialogBorderX - padL - padR, 1);
+      const maxH = Math.max(
+        maxDialogH - dialogBorderY - barH - padT - padB,
+        1,
+      );
 
       const scale = Math.min(maxW / naturalW, maxH / naturalH);
+      if (!Number.isFinite(scale) || scale <= 0) return;
+
+      // Floor the slot, then paint slightly inside it so panel borders and
+      // border-radius antialias stay off the clip edge (right panel shave).
       const fittedW = Math.floor(naturalW * scale);
       const fittedH = Math.floor(naturalH * scale);
+      const slack = 2;
+      const paintScale = Math.min(
+        Math.max(fittedW - slack, 1) / naturalW,
+        Math.max(fittedH - slack, 1) / naturalH,
+      );
+      const paintedW = naturalW * paintScale;
+      const paintedH = naturalH * paintScale;
 
       content.style.transformOrigin = 'top left';
-      content.style.transform = `scale(${scale})`;
-
-      // Viewport is the only box that may clip scaled paint.
+      content.style.transform = `scale(${paintScale})`;
+      // Center the slack so the right panel border is not flush to the slot.
+      content.style.marginLeft = `${(fittedW - paintedW) / 2}px`;
+      content.style.marginTop = `${(fittedH - paintedH) / 2}px`;
       viewport.style.width = `${fittedW}px`;
       viewport.style.height = `${fittedH}px`;
+      // Lock body to gutter + slot so flex/max-width cannot shrink the slot.
+      lightboxBody.style.width = `${fittedW + padL + padR}px`;
+      lightboxBody.style.height = `${fittedH + padT + padB}px`;
     };
 
     const open = () => {

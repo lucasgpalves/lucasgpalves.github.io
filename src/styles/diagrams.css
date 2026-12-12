@@ -944,6 +944,9 @@ html[data-theme='dark'] .diagram-stage__btn--corner {
 }
 
 .diagram-lightbox {
+  /* Width comes from the fitted body, not the (often longer) title bar.
+     Do NOT set display here — closed <dialog> must keep UA display:none.
+     Flex layout applies only when open. */
   width: fit-content;
   max-width: min(96vw, 92rem);
   height: fit-content;
@@ -956,6 +959,11 @@ html[data-theme='dark'] .diagram-stage__btn--corner {
   color: var(--ink);
   box-shadow: 0 24px 64px rgba(12, 21, 36, 0.28);
   overflow: hidden;
+}
+
+.diagram-lightbox[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 html[data-theme='dark'] .diagram-lightbox {
@@ -972,6 +980,10 @@ html[data-theme='dark'] .diagram-lightbox {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  /* Don't let a long title widen the dialog past the diagram. */
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--line);
   background: var(--header-bg);
@@ -979,6 +991,10 @@ html[data-theme='dark'] .diagram-lightbox {
 
 .diagram-lightbox__title {
   margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-size: 1rem;
   letter-spacing: -0.02em;
@@ -986,42 +1002,55 @@ html[data-theme='dark'] .diagram-lightbox {
 
 .diagram-lightbox__body {
   box-sizing: border-box;
-  /* Padding is the real gutter — do not clip here. */
+  width: max-content;
+  /* Gutter token — viewport owns overflow clipping. Size comes from JS fit. */
   overflow: visible;
   border: 0;
   border-radius: 0;
-  padding: 1rem;
+  padding: var(--diagram-lightbox-pad);
   background: var(--bg-1);
 }
 
 /*
-  Fitted slot for the scaled diagram. Transform paint is clipped to this box
-  so it cannot spill into the body padding (bottom-right flush bug).
+  Fitted slot for `[data-diagram-root]`. Size is set by JS.
+  overflow:visible — a hidden clip here shaves panel border-radius/ antialias
+  on the right edge when the scaled root sits flush with the slot.
+  Body padding is the real gutter; dialog overflow:hidden is the outer clip.
 */
 .diagram-lightbox__viewport {
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: visible;
   width: max-content;
   height: max-content;
-  max-width: 100%;
+  flex: 0 0 auto;
 }
 
-/* Natural size in the lightbox — JS scales the root via transform. */
-.diagram-lightbox__viewport svg,
-.diagram-lightbox__viewport .hla-diagram,
-.diagram-lightbox__viewport .topo__svg,
-.diagram-lightbox__viewport .topo__svg--architecture {
+/* Preserve board grid/flex; only size the fit target. */
+.diagram-lightbox__viewport [data-diagram-root] {
+  width: max-content;
+  max-width: none;
+  min-width: 0;
+}
+
+/* SVG roots need block to avoid baseline gap under the graphic. */
+.diagram-lightbox__viewport svg {
   display: block;
-  min-width: 0 !important;
+  min-width: 0;
   max-width: none;
   width: auto;
   height: auto;
 }
 
-.diagram-lightbox__viewport .topo__board,
-.diagram-lightbox__viewport .flow-diagram__board {
-  width: max-content;
-  max-width: none;
+/*
+  In the lightbox, `1fr` columns inside a max-content root collapse. Use
+  max-content tracks so split boards measure and paint side-by-side, then
+  the stage scales the whole root down to fit.
+*/
+@media (min-width: 720px) {
+  .diagram-lightbox__viewport .topo__board--split {
+    grid-template-columns: repeat(2, max-content);
+    gap: 1rem;
+  }
 }
 
 .diagram-lightbox__viewport .topo__panel {

@@ -35,6 +35,8 @@
   --motion-med: 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   --bp-nav: 720px;
   --bp-essay: 960px;
+  /* DiagramStage lightbox — gutter around the fitted diagram */
+  --diagram-lightbox-pad: var(--space-4);
 }
 
 html[data-theme='dark'] {

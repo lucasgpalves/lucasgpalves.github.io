@@ -69,7 +69,7 @@ const resolvedNoteText = noteText ?? copy.noteText;
   noteText={resolvedNoteText}
 >
   <DiagramStage lang={lang} label={resolvedCaption}>
-  <div class="flow-diagram__board">
+  <div class="flow-diagram__board" data-diagram-root>
     <section class="flow-zone flow-zone--dev" aria-label={copy.development}>
       <header class="flow-zone__head">
         <span class="flow-zone__mark" aria-hidden="true"><span class="flow-tech flow-tech--git"></span></span>
