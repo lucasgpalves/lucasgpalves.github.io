@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NotFoundMascot from '../components/NotFoundMascot.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import { getBio } from '../data/bio';
 import type { Lang } from '../i18n/config';
@@ -24,4 +25,11 @@ const t = useTranslations(lang);
       <a class="btn btn-primary" href={localizePath(lang, 'home')}>{t('notFoundCta')}</a>
     </div>
   </PageHero>
+
+  <section class="section not-found-mascot-section" aria-label={t('notFoundMascotLabel')}>
+    <div class="container">
+      <p class="not-found-mascot-kicker">{t('notFoundMascotKicker')}</p>
+      <NotFoundMascot lang={lang} />
+    </div>
+  </section>
 </BaseLayout>

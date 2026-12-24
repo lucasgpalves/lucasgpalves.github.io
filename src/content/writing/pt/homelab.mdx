@@ -1,0 +1,24 @@
+---
+title: Homelab
+date: 2026-12-11
+labels:
+  - DevOps
+  - Estudos
+  - Linux
+  - Docker
+published: true
+---
+
+import HomelabArchitecture from '../../../components/diagrams/HomelabArchitecture.astro'
+
+Venho organizando o homelab em dois hosts físicos. A ideia é simples: um fica com a infraestrutura que uso no dia a dia; o outro, com armazenamento e workloads. Assim, quando um experimento sai do controle, a entrada da LAN e os serviços compartilhados não caem junto.
+
+<HomelabArchitecture lang="pt" />
+
+No **homelab-1** estão o DNS (**dnsmasq**), o proxy reverso (**nginx**) e o **Prometheus**. Cada app tem a própria `*-proxy-net` até o nginx — Zabbix, Semaphore, Vault, Gitea, Drone, Grafana, Prometheus. O que o proxy não precisa alcançar fica em redes dedicadas: `zabbix-net`, `drone-net` e as `*-db-net` até o banco compartilhado. O `node-exporter` expõe métricas do host; o Prometheus faz scrape dele e do exporter no outro host.
+
+O **homelab-2** concentra a stack **Nextcloud** (app, **ClamAV**, db), um `node-exporter` e um `zabbix-agent2` apontando para o server no **homelab-1**. O nginx alcança o Nextcloud via HTTP na LAN (`homelab-2.lab.home.arpa:8080`).
+
+Pedacos desse ambiente já aparecem em outros escritos: o fluxo Gitea → Drone em [publicação de projetos](/writing/project-publication/), e o comportamento do nginx quando um upstream some em [manutenção de proxy](/writing/nginx-maintenance/). O código e as convenções de compose ficam no [repositório](https://github.com/lucasgpalves/homelab).
+
+Ainda há caminho pela frente — mais memória nos dois hosts e, mais adiante, Proxmox e Kubernetes. Por agora o desenho serve para deixar claro o que cada máquina carrega e por que as redes estão separadas assim.

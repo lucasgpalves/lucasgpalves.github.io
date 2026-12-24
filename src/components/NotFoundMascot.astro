@@ -1,0 +1,53 @@
+---
+import { notFoundMascots } from '../data/notFoundMascots';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const fallback = notFoundMascots[0];
+const pool = notFoundMascots.map((m) => ({
+  src: m.src,
+  caption: m.caption[lang],
+  alt: m.alt[lang],
+}));
+---
+
+<figure class="not-found-mascot" data-not-found-mascot aria-live="polite">
+  <div class="not-found-mascot__frame">
+    <img
+      class="not-found-mascot__img"
+      data-mascot-img
+      src={fallback.src}
+      alt={fallback.alt[lang]}
+      width="240"
+      height="240"
+      decoding="async"
+    />
+  </div>
+  <figcaption class="not-found-mascot__caption" data-mascot-caption>
+    {fallback.caption[lang]}
+  </figcaption>
+</figure>
+
+<script define:vars={{ pool }}>
+  const root = document.querySelector('[data-not-found-mascot]');
+  if (!root || !Array.isArray(pool) || pool.length === 0) {
+    /* no-op */
+  } else {
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const img = root.querySelector('[data-mascot-img]');
+    const caption = root.querySelector('[data-mascot-caption]');
+
+    if (img instanceof HTMLImageElement) {
+      img.src = pick.src;
+      img.alt = pick.alt;
+    }
+    if (caption) {
+      caption.textContent = pick.caption;
+    }
+    root.classList.add('is-ready');
+  }
+</script>
